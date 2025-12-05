@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="reportescategoriasindividual" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="5e329397-c3d2-4e25-a42f-5963f2f90419">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="sysled"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="categoria_id" class="java.lang.Integer"/>
+	<queryString>
+		<![CDATA[SELECT id, nombre, codigo, descripcion
+FROM categorias
+WHERE id = $P{categoria_id}]]>
+	</queryString>
+	<field name="id" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="id"/>
+		<property name="com.jaspersoft.studio.field.label" value="id"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="categorias"/>
+	</field>
+	<field name="nombre" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="nombre"/>
+		<property name="com.jaspersoft.studio.field.label" value="nombre"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="categorias"/>
+	</field>
+	<field name="codigo" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="codigo"/>
+		<property name="com.jaspersoft.studio.field.label" value="codigo"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="categorias"/>
+	</field>
+	<field name="descripcion" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="descripcion"/>
+		<property name="com.jaspersoft.studio.field.label" value="descripcion"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="categorias"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="127" splitType="Stretch">
+			<image>
+				<reportElement x="40" y="41" width="120" height="80" uuid="40b9ea83-0096-4582-a64b-47d376632f6e"/>
+				<imageExpression><![CDATA["C:/Users/User/Documents/NetBeansProjects/sysled/src/main/webapp/reportes/CASALED.jpg"]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement x="190" y="61" width="360" height="20" uuid="4e32f93c-abb6-4a11-908e-8d11f53b77b2"/>
+				<textElement textAlignment="Right"/>
+				<text><![CDATA[CASA LED Iluminación y  Electricidad]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="190" y="81" width="360" height="20" uuid="2033fafb-7afd-4973-8904-29279bd82fe5"/>
+				<textElement textAlignment="Right"/>
+				<text><![CDATA[SAN LORENZO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="190" y="101" width="360" height="25" uuid="756e6e17-8c97-4295-a23d-919f3430b48b"/>
+				<textElement textAlignment="Right"/>
+				<text><![CDATA[0982 12345]]></text>
+			</staticText>
+			<line>
+				<reportElement x="0" y="126" width="550" height="1" uuid="3866544a-1382-4a48-b870-5eea948adb10"/>
+			</line>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="40" splitType="Stretch">
+			<staticText>
+				<reportElement x="120" y="10" width="360" height="20" uuid="a96a312a-ce69-43dc-b27e-9510f0fd29cd"/>
+				<textElement textAlignment="Center">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[REPORTE DE CATEGORÍAS DE PRODUCTOS]]></text>
+			</staticText>
+			<line>
+				<reportElement x="0" y="30" width="550" height="1" uuid="aad33005-691f-4d0f-a413-4c479b97cbef"/>
+			</line>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="60" splitType="Stretch">
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="30" width="141" height="30" backcolor="#9ED8DB" uuid="15d36207-185d-4d26-ba52-235e113063d4">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="c8f0fbd8-7acb-4936-85aa-660552c995b2"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="141" y="30" width="138" height="30" backcolor="#9ED8DB" uuid="433a883f-f682-45e4-9fa1-b047093443b1">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="ec349829-fde1-43cb-818e-5f9dac09e242"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[NOMBRE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="279" y="30" width="138" height="30" backcolor="#9ED8DB" uuid="df5dabd3-6bc6-4d8e-9274-e882be357471">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="c8beb16d-1b4f-46a0-8586-ddff0f89627f"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[CÓDIGO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="417" y="30" width="138" height="30" backcolor="#9ED8DB" uuid="ffe356c0-f360-4e4e-9f84-11724155e173">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="b0e16bbf-1646-4a50-a71a-e7017c8adc4c"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[DESCRIPCIÓN]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="61" splitType="Stretch">
+			<line>
+				<reportElement x="0" y="60" width="550" height="1" uuid="2b970cde-ffbe-44e8-b303-0672ef6f17cf"/>
+			</line>
+			<textField>
+				<reportElement x="20" y="20" width="100" height="30" uuid="a33650b9-0773-4303-91b8-88ba357ad669"/>
+				<textFieldExpression><![CDATA[$P{categoria_id}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="166" y="20" width="100" height="30" uuid="5673c091-8ded-424a-a1a2-00d940fe6233">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="c8741903-ec7c-46d4-956f-e62a187f3e89"/>
+				</reportElement>
+				<textFieldExpression><![CDATA[$F{nombre}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="290" y="20" width="100" height="30" uuid="9f2f67ef-16bb-4380-83c8-8d13d6d9660e">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="a637f87d-cd55-4375-9926-954049e0c1ce"/>
+				</reportElement>
+				<textFieldExpression><![CDATA[$F{codigo}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="417" y="20" width="138" height="40" uuid="8b5c6c43-28c5-4f32-820a-4f78055e2ca7">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="97136b09-9c12-43c2-8ffe-b077f520362d"/>
+				</reportElement>
+				<textFieldExpression><![CDATA[$F{descripcion}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="45" splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="54" splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band height="42" splitType="Stretch"/>
+	</summary>
+</jasperReport>

@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="reporteusuarioindividual" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="418ca695-c796-4467-8293-06b127af3cb2">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="sysled"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id_usuario" class="java.lang.Integer"/>
+	<queryString>
+		<![CDATA[SELECT 
+    id AS id_usuario,
+    username,
+    password,
+    rol,
+    personal_id
+FROM usuarios
+WHERE id = $P{id_usuario}]]>
+	</queryString>
+	<field name="id_usuario" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="id_usuario"/>
+		<property name="com.jaspersoft.studio.field.label" value="id_usuario"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="usuarios"/>
+	</field>
+	<field name="username" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="username"/>
+		<property name="com.jaspersoft.studio.field.label" value="username"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="usuarios"/>
+	</field>
+	<field name="password" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="password"/>
+		<property name="com.jaspersoft.studio.field.label" value="password"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="usuarios"/>
+	</field>
+	<field name="rol" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="rol"/>
+		<property name="com.jaspersoft.studio.field.label" value="rol"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="usuarios"/>
+	</field>
+	<field name="personal_id" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="personal_id"/>
+		<property name="com.jaspersoft.studio.field.label" value="personal_id"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="usuarios"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="109" splitType="Stretch">
+			<staticText>
+				<reportElement x="190" y="30" width="360" height="20" uuid="88185f13-9bda-4c82-8347-94636d048393"/>
+				<textElement textAlignment="Right"/>
+				<text><![CDATA[CASA LED Iluminación y  Electricidad]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="190" y="50" width="360" height="20" uuid="09feac2a-e620-49f8-bdf3-208a8aa30693"/>
+				<textElement textAlignment="Right"/>
+				<text><![CDATA[SAN LORENZO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="190" y="70" width="360" height="20" uuid="dd8d42c0-a059-4524-9741-f5e7ac26c88f"/>
+				<textElement textAlignment="Right"/>
+				<text><![CDATA[0982 739635]]></text>
+			</staticText>
+			<image>
+				<reportElement x="50" y="20" width="110" height="84" uuid="b41e1822-a6e6-4b9f-81b4-aab479ae199b"/>
+				<imageExpression><![CDATA["C:/Users/User/Documents/NetBeansProjects/sysled/src/main/webapp/reportes/CASALED.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="50" splitType="Stretch">
+			<line>
+				<reportElement mode="Opaque" x="1" y="10" width="553" height="1" backcolor="#CAD9E6" uuid="1b0d35e9-2fcd-42b0-9835-52dc3d47f1ee"/>
+			</line>
+			<staticText>
+				<reportElement x="120" y="20" width="360" height="20" uuid="a5f3bdf7-fef3-4b8d-bd0c-6a589e086d6e"/>
+				<textElement textAlignment="Center">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[REPORTE DE USUARIO]]></text>
+			</staticText>
+			<line>
+				<reportElement mode="Opaque" x="1" y="40" width="553" height="1" backcolor="#CAD9E6" uuid="e8e0d3c4-9396-4395-8454-9f0b5281559f"/>
+			</line>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="31" splitType="Stretch">
+			<staticText>
+				<reportElement mode="Opaque" x="1" y="1" width="179" height="30" backcolor="#9ED8DB" uuid="2c20176d-8ddc-4868-9966-626dbe797351">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="c66d5d55-1a19-4f9d-8815-70602e9939ed"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="180" y="1" width="200" height="30" backcolor="#9ED8DB" uuid="848c8d33-da01-447a-8852-07f2a81d2927">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="9486b4d0-f163-46d5-ad5d-e22fed4daa5f"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[NOMBRE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="380" y="1" width="173" height="30" backcolor="#9ED8DB" uuid="65dd1dd8-524d-45d4-914e-e437b65e0888">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="9b7b0cf9-2ea2-431f-8945-fda185c94f96"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[ROL]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="40" splitType="Stretch">
+			<textField>
+				<reportElement x="230" y="10" width="100" height="30" uuid="dec79ef4-ee75-450d-891c-88e5ae3f1c3a">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="a1bb863b-bf61-47af-9efd-9b007ec76de0"/>
+				</reportElement>
+				<textFieldExpression><![CDATA[$F{username}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="430" y="10" width="100" height="30" uuid="a15115ac-314d-4f41-9738-4bbe81cdbff6">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="f59c20f7-f0c2-4286-b25c-5ca6d67d9a7e"/>
+				</reportElement>
+				<textFieldExpression><![CDATA[$F{rol}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="30" y="10" width="100" height="30" uuid="c9273c07-9321-428f-945b-5f8074105bd3"/>
+				<textFieldExpression><![CDATA[$P{id_usuario}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="45" splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="54" splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band height="42" splitType="Stretch"/>
+	</summary>
+</jasperReport>

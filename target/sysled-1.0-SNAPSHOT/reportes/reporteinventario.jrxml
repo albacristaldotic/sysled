@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="reporteinventario" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="c99af05d-b46d-4e66-bebd-d6a5e7a0c6db">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="sysled"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<queryString>
+		<![CDATA[SELECT 
+    p.codigo,
+    p.nombre AS producto,
+    c.nombre AS categoria,
+    COALESCE(i.stock_actual, 0) AS stock,
+    COALESCE(p.precio, 0) AS precio_venta,
+    COALESCE(p.preciocompra, 0) AS precio_costo,
+    i.fecha_ultima_entrada,
+    i.fecha_ultima_salida
+FROM productos p
+LEFT JOIN inventario i ON p.id = i.id_producto
+LEFT JOIN categorias c ON p.categoria_id = c.id
+WHERE p.activo = true
+ORDER BY p.nombre ASC]]>
+	</queryString>
+	<field name="codigo" class="java.lang.String"/>
+	<field name="producto" class="java.lang.String"/>
+	<field name="categoria" class="java.lang.String"/>
+	<field name="stock" class="java.lang.Integer"/>
+	<field name="precio_venta" class="java.lang.Double"/>
+	<field name="precio_costo" class="java.lang.Double"/>
+	<field name="fecha_ultima_entrada" class="java.sql.Timestamp"/>
+	<field name="fecha_ultima_salida" class="java.sql.Timestamp"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="109" splitType="Stretch">
+			<staticText>
+				<reportElement x="190" y="30" width="360" height="20" uuid="93d11311-3fd4-413b-9192-0faae1985901"/>
+				<textElement textAlignment="Right"/>
+				<text><![CDATA[CASA LED Iluminación y Electricidad]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="190" y="50" width="360" height="20" uuid="0988844e-14a9-48e3-b6fe-758932e29d0a"/>
+				<textElement textAlignment="Right"/>
+				<text><![CDATA[SAN LORENZO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="190" y="70" width="360" height="20" uuid="b002de58-e0e4-4d73-856b-39935c8e4015"/>
+				<textElement textAlignment="Right"/>
+				<text><![CDATA[0982 739635]]></text>
+			</staticText>
+			<image>
+				<reportElement x="50" y="20" width="110" height="84" uuid="a4aac319-7210-4975-8041-8f380be0c2c8"/>
+				<imageExpression><![CDATA["C:/Users/User/Documents/NetBeansProjects/sysled/src/main/webapp/reportes/CASALED.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="41" splitType="Stretch">
+			<line>
+				<reportElement mode="Opaque" x="1" y="10" width="553" height="1" backcolor="#CAD9E6" uuid="21b9b3dd-255e-4a48-a9c7-fe2f024b697a"/>
+			</line>
+			<staticText>
+				<reportElement x="120" y="20" width="360" height="20" uuid="61e1109b-298d-46ff-9465-7abc172e264e"/>
+				<textElement textAlignment="Center">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[REPORTE GENERAL DE INVENTARIO]]></text>
+			</staticText>
+			<line>
+				<reportElement mode="Opaque" x="1" y="40" width="553" height="1" backcolor="#CAD9E6" uuid="85a644fb-c7f6-42d2-a9e8-0bb5ed650b23"/>
+			</line>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="31" splitType="Stretch">
+			<staticText>
+				<reportElement mode="Opaque" x="1" y="1" width="60" height="30" backcolor="#9ED8DB" uuid="cbea3ad6-977f-4aa0-9517-059bd4063b93"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[CÓDIGO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="61" y="1" width="120" height="30" backcolor="#9ED8DB" uuid="ee84bf4f-9341-487b-8784-04f82dca5c3d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[PRODUCTO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="181" y="1" width="80" height="30" backcolor="#9ED8DB" uuid="fe5ef69d-5d03-4f27-b30f-5781240f5c68"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[CATEGORÍA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="261" y="1" width="50" height="30" backcolor="#9ED8DB" uuid="971b9b8f-fd28-46a3-88e4-656aa7c2a0ff"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[STOCK]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="311" y="1" width="70" height="30" backcolor="#9ED8DB" uuid="07061ea1-0a41-4636-8115-0c95368a867e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[PRECIO VENTA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="381" y="1" width="70" height="30" backcolor="#9ED8DB" uuid="87f90560-1c75-4e2d-801e-abf5631d2ef3"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[PRECIO COSTO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="451" y="1" width="52" height="30" backcolor="#9ED8DB" uuid="5c1e197c-d70a-42de-90f6-454087399f03"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[ÚLTIMA ENTRADA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="503" y="1" width="52" height="30" backcolor="#9ED8DB" uuid="4329600c-dbdc-43df-89ce-009557dd4f54"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[ÚLTIMA SALIDA]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="30" splitType="Stretch">
+			<textField>
+				<reportElement x="1" y="0" width="60" height="30" uuid="d368a955-3770-447f-8f2a-4c0ec418c064"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{codigo}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="73" y="0" width="108" height="30" uuid="97985bb6-6f47-4714-bda8-a9e5071dd709"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{producto}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="181" y="0" width="80" height="30" uuid="6d00d5b6-6293-4618-b01f-a8b521c04973"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{categoria}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="271" y="0" width="40" height="30" uuid="2bb51c54-cb20-484d-81a2-af88f5e1a460"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{stock}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="323" y="0" width="58" height="30" uuid="73f391ab-4e7a-45d6-8fca-cb23426671c4"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Gs. " + ($F{precio_venta} == null ? "0" : new java.text.DecimalFormat("#,###").format($F{precio_venta}.doubleValue()))]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="381" y="0" width="70" height="30" uuid="a33a4c81-52aa-44c3-acf6-90f143c9a245"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Gs. " + ($F{precio_costo} == null ? "0" : new java.text.DecimalFormat("#,###").format($F{precio_costo}.doubleValue()))]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="451" y="0" width="52" height="30" uuid="8d7e9863-0db1-401e-9b4c-dc53935052f4"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{fecha_ultima_entrada} == null ? "Nunca" : new java.text.SimpleDateFormat("dd/MM/yy").format($F{fecha_ultima_entrada})]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="503" y="0" width="52" height="30" uuid="0d2b42a2-052c-44b9-b4dd-9b7e1b8af348"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{fecha_ultima_salida} == null ? "Nunca" : new java.text.SimpleDateFormat("dd/MM/yy").format($F{fecha_ultima_salida})]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="30" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="10" width="555" height="20" uuid="b67d2c29-e2ec-492f-8530-b95a1259721e"/>
+				<textElement textAlignment="Center">
+					<font size="10" isItalic="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER} + " de " + $V{PAGE_COUNT}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>

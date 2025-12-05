@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.21.5.final using JasperReports Library version 6.21.5-74d586df47b25dbd05bd0957999819196e59934a  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="detalleventa" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="59f0c530-1207-47e1-9be6-920bf9e07098">
+	<property name="ireport.zoom" value="1.1000000000000005"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="sysled"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="cod" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT 
+    dv.id,
+    dv.venta_id,
+    dv.cantidad,
+    dv.precio_unitario_sin_iva,
+    dv.precio_unitario_con_iva,
+    dv.iva_porcentaje,
+    dv.iva_monto,
+    dv.subtotal_sin_iva,
+    dv.subtotal_con_iva,
+    p.nombre as producto_nombre,
+    p.descripcion as producto_descripcion,
+    p.codigo as producto_codigo
+FROM detalle_ventas dv
+JOIN productos p ON dv.producto_id = p.id
+WHERE dv.venta_id = $P{cod}]]>
+	</queryString>
+	<field name="id" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="id"/>
+		<property name="com.jaspersoft.studio.field.label" value="id"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="detalle_ventas"/>
+	</field>
+	<field name="venta_id" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="venta_id"/>
+		<property name="com.jaspersoft.studio.field.label" value="venta_id"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="detalle_ventas"/>
+	</field>
+	<field name="cantidad" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="cantidad"/>
+		<property name="com.jaspersoft.studio.field.label" value="cantidad"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="detalle_ventas"/>
+	</field>
+	<field name="precio_unitario_sin_iva" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="precio_unitario_sin_iva"/>
+		<property name="com.jaspersoft.studio.field.label" value="precio_unitario_sin_iva"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="detalle_ventas"/>
+	</field>
+	<field name="precio_unitario_con_iva" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="precio_unitario_con_iva"/>
+		<property name="com.jaspersoft.studio.field.label" value="precio_unitario_con_iva"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="detalle_ventas"/>
+	</field>
+	<field name="iva_porcentaje" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="iva_porcentaje"/>
+		<property name="com.jaspersoft.studio.field.label" value="iva_porcentaje"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="detalle_ventas"/>
+	</field>
+	<field name="iva_monto" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="iva_monto"/>
+		<property name="com.jaspersoft.studio.field.label" value="iva_monto"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="detalle_ventas"/>
+	</field>
+	<field name="subtotal_sin_iva" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="subtotal_sin_iva"/>
+		<property name="com.jaspersoft.studio.field.label" value="subtotal_sin_iva"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="detalle_ventas"/>
+	</field>
+	<field name="subtotal_con_iva" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="subtotal_con_iva"/>
+		<property name="com.jaspersoft.studio.field.label" value="subtotal_con_iva"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="detalle_ventas"/>
+	</field>
+	<field name="producto_nombre" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="producto_nombre"/>
+		<property name="com.jaspersoft.studio.field.label" value="producto_nombre"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="productos"/>
+	</field>
+	<field name="producto_descripcion" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="producto_descripcion"/>
+		<property name="com.jaspersoft.studio.field.label" value="producto_descripcion"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="productos"/>
+	</field>
+	<field name="producto_codigo" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="producto_codigo"/>
+		<property name="com.jaspersoft.studio.field.label" value="producto_codigo"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="productos"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="34" splitType="Stretch">
+			<textField>
+				<reportElement x="3" y="2" width="40" height="20" uuid="3c27c360-9c31-45bf-a59a-700a801d51f3"/>
+				<textFieldExpression><![CDATA[$F{cantidad}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="50" y="2" width="150" height="20" uuid="5f566c20-b1c8-4eab-8474-ad5b4f1612f1"/>
+				<textFieldExpression><![CDATA[$F{producto_nombre}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="210" y="2" width="70" height="20" uuid="db3b3d0f-404a-40d4-900a-4c5a16606662"/>
+				<textFieldExpression><![CDATA[$F{precio_unitario_con_iva}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="290" y="2" width="50" height="20" uuid="d4e5f678-90ab-4cde-f123-456789012345"/>
+				<textFieldExpression><![CDATA[$F{iva_porcentaje} + "%"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="350" y="2" width="80" height="20" uuid="f66e1dbb-83cc-4593-8871-c38b02012030"/>
+				<textFieldExpression><![CDATA[$F{subtotal_con_iva}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="45" splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="94" splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band height="42" splitType="Stretch"/>
+	</summary>
+</jasperReport>

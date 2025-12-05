@@ -1,0 +1,408 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="compras" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="af7f2917-eb80-4f6a-a136-d0c20c2f795e">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="96"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="sysled"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\Users\\User\\Documents\\NetBeansProjects\\sysled\\src\\main\\webapp\\reportes\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="cod" class="java.lang.Integer"/>
+	<queryString>
+		<![CDATA[SELECT 
+    c.id,
+    c.fecha,
+    c.estado,
+    c.total_sin_iva,
+    c.iva as total_iva,
+    c.total_sin_iva as total_con_iva,  -- reemplazamos total por total_sin_iva
+    p.nombre as proveedor_nombre,
+    p.ruc as documento,
+    p.direccion,
+    TO_CHAR(c.fecha, 'dd/mm/YYYY') as lafecha
+FROM compras c
+LEFT JOIN proveedores p ON c.idproveedor = p.id
+WHERE c.id = $P{cod}]]>
+	</queryString>
+	<field name="id" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="id"/>
+		<property name="com.jaspersoft.studio.field.label" value="id"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="compras"/>
+	</field>
+	<field name="fecha" class="java.sql.Date">
+		<property name="com.jaspersoft.studio.field.name" value="fecha"/>
+		<property name="com.jaspersoft.studio.field.label" value="fecha"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="compras"/>
+	</field>
+	<field name="estado" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="estado"/>
+		<property name="com.jaspersoft.studio.field.label" value="estado"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="compras"/>
+	</field>
+	<field name="total_sin_iva" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="total_sin_iva"/>
+		<property name="com.jaspersoft.studio.field.label" value="total_sin_iva"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="compras"/>
+	</field>
+	<field name="total_iva" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="total_iva"/>
+		<property name="com.jaspersoft.studio.field.label" value="total_iva"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="compras"/>
+	</field>
+	<field name="total_con_iva" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="total_con_iva"/>
+		<property name="com.jaspersoft.studio.field.label" value="total_con_iva"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="compras"/>
+	</field>
+	<field name="proveedor_nombre" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="proveedor_nombre"/>
+		<property name="com.jaspersoft.studio.field.label" value="proveedor_nombre"/>
+	</field>
+	<field name="documento" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="documento"/>
+		<property name="com.jaspersoft.studio.field.label" value="documento"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="proveedores"/>
+	</field>
+	<field name="direccion" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="direccion"/>
+		<property name="com.jaspersoft.studio.field.label" value="direccion"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="proveedores"/>
+	</field>
+	<field name="lafecha" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="lafecha"/>
+		<property name="com.jaspersoft.studio.field.label" value="lafecha"/>
+	</field>
+	<variable name="subtotal_en_letras" class="java.lang.String">
+		<variableExpression><![CDATA[util.NumberToWords.convertirNumero($F{total_sin_iva})]]></variableExpression>
+	</variable>
+	<variable name="subtotal" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{total_con_iva}]]></variableExpression>
+	</variable>
+	<variable name="monto_iva" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{total_iva}]]></variableExpression>
+	</variable>
+	<background>
+		<band/>
+	</background>
+	<title>
+		<band height="194">
+			<rectangle>
+				<reportElement x="0" y="158" width="387" height="15" uuid="6b12d4e9-8e94-4389-9422-8ceb9ea2a7a1"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="295" y="173" width="92" height="21" uuid="6c11cb61-04a3-4b00-b78c-fc8e27a7b7a6"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="100" y="173" width="195" height="21" uuid="5b9130bc-6753-4907-8899-9d0faee48a36"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="0" y="173" width="100" height="21" uuid="221d1fb6-e57f-477f-ab05-69fd0c101c42"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="0" y="141" width="387" height="17" uuid="1f00e6de-026d-4ca2-bb52-70fd86b1cf72"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="0" y="125" width="387" height="16" uuid="78b37573-e605-4081-a04b-dc88486288f3"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="387" y="2" width="167" height="103" uuid="9e0268c6-7476-48e1-8fdf-c90887faac6b"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="0" y="2" width="387" height="103" uuid="4ba6614e-a309-446d-ab7b-4304ac4457b7"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="387" y="173" width="63" height="21" uuid="771a80bc-c055-43ae-a964-a8bebb170399"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="387" y="37" width="165" height="13" uuid="fba037b0-f19c-4ef8-b8ee-cecb6df2a987"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[FECHA FIN VIGENCIA 31-01-2027]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="450" y="173" width="55" height="21" uuid="2a7cdffc-58d1-44e4-b17d-6d7223333986"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="387" y="125" width="168" height="16" uuid="e75954d4-365f-45d9-9077-d17e78770c41"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="129" y="65" width="242" height="20" uuid="12309e02-102e-4c89-b6eb-1b8b47f4d6a7"/>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[casaledpy@gmail.com.py]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="427" y="4" width="100" height="20" uuid="9c7bedfc-48c1-42e8-b170-4f7afb7deb09"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[123456789]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="404" y="87" width="71" height="20" uuid="50bf7584-b583-4bf7-a913-80c3a0c70f85"/>
+				<textElement textAlignment="Right"/>
+				<text><![CDATA[N° 001-001-]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="129" y="24" width="242" height="20" uuid="6bf21b20-4b07-4244-970c-c188f9efb26e"/>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="387" y="141" width="88" height="32" uuid="c027bde3-27de-48b4-ab30-4c3cc987696d"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="384" y="67" width="171" height="20" uuid="2ca7b34d-14d9-4ab2-864c-a9e4599653a1"/>
+				<textElement textAlignment="Center">
+					<font size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[FACTURA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="100" y="174" width="195" height="20" uuid="fb97cdbb-963c-4768-8915-91fcdbd36a60"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[DESCRIPCION O SERVICIO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="387" y="50" width="168" height="17" uuid="8f6f7404-24ac-4fba-a459-f2107aa46b63"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[RUC 12345678-0]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="505" y="173" width="50" height="21" uuid="66ccf270-5196-4d30-9146-5cd3a2a9a149"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="129" y="4" width="242" height="20" uuid="9eeb13c1-ea7a-4024-b6bb-c5535fe93b97"/>
+				<textElement textAlignment="Center">
+					<font size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CASA LED]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="141" width="118" height="20" uuid="bdfac3aa-116d-4930-88dd-022dbb72c41e"/>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[  Nombre o Razon Social:]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="535" y="145" width="17" height="16" uuid="ff83166e-cdb0-4b7d-b833-d06b752332aa"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="-1" y="174" width="100" height="20" uuid="3385c6c3-52e5-4ab3-a5be-a8a5e531dff5"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[CANTIDAD]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="387" y="24" width="168" height="13" uuid="8a62ada9-65f5-4a37-b8d8-d6441974819e"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[FECHA INICIO VIGENCIA 01-01-2026]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="450" y="145" width="17" height="16" uuid="458fe14a-4ed4-4d9c-99df-345304b3e51d"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="295" y="174" width="92" height="20" uuid="b199b094-48af-4624-bced-de18d342403d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[PRECIO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="505" y="174" width="50" height="20" uuid="ea83dbb3-da6b-4384-aba1-dfb8ff7d66a2"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[10%]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="449" y="145" width="18" height="17" uuid="94d66d5c-9a73-455f-9e2d-f7f057cc14cf"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[X]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="125" width="100" height="20" uuid="7a0464e5-decc-439c-af06-84c5a8c42205"/>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[  Fecha De Emision :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="387" y="174" width="63" height="20" uuid="05864dc4-8cd5-4009-82eb-e21875385bfa"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[EXENTA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="129" y="45" width="242" height="20" uuid="7a072b44-2df4-4f97-a308-de2053a6c203"/>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[SAN LORENZO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="387" y="125" width="165" height="20" uuid="060b0dd3-a346-4bb3-aa37-904a83ab7202"/>
+				<textElement textAlignment="Center">
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[CONDICION DE COMPRA]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="475" y="141" width="80" height="32" uuid="5ed7ae66-aaa1-4874-811e-8f14dda00a4c"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="450" y="174" width="55" height="20" uuid="f08b69d8-f9d2-45c1-9978-c84706d4d0db"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[5%]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="158" width="61" height="15" uuid="f2b1c591-2e49-4816-99f7-ba14ccbdf79c"/>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[  Ruc:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="129" y="85" width="242" height="20" uuid="24a9986e-6bbb-49bc-8a0e-0a9c0a6bd9a6"/>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="387" y="145" width="72" height="20" uuid="c4d32eb5-8eb3-4aae-8edb-76a4d9dcd44e"/>
+				<text><![CDATA[  CONTADO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="472" y="145" width="70" height="20" uuid="c497437f-f590-4620-acfe-7f5cd921bd33"/>
+				<text><![CDATA[  CREDITO]]></text>
+			</staticText>
+			<image>
+				<reportElement x="14" y="4" width="139" height="96" uuid="0dc5bad2-e01f-41e0-bdb1-3790ae851f83"/>
+				<imageExpression><![CDATA["C:\\Users\\User\\Documents\\NetBeansProjects\\sysled\\src\\main\\webapp\\reportes\\CASALED.jpg"]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement x="122" y="144" width="265" height="20" uuid="909b6f89-360e-4d3c-95ac-d17ab8711706"/>
+				<textFieldExpression><![CDATA[$F{proveedor_nombre}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="62" y="158" width="100" height="20" uuid="1200673a-cd47-4cf6-b3d2-eb2404579b09"/>
+				<textFieldExpression><![CDATA[$F{documento}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="111" y="128" width="100" height="20" uuid="a7d14224-4e9f-47a9-ab8f-6c319b4c89a2"/>
+				<textFieldExpression><![CDATA[$F{lafecha}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="475" y="87" width="100" height="20" uuid="bde5a43b-25ec-42a5-8235-7051dc090f44"/>
+				<textFieldExpression><![CDATA[String.format("%08d",$F{id})]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<pageHeader>
+		<band/>
+	</pageHeader>
+	<columnHeader>
+		<band/>
+	</columnHeader>
+	<detail>
+		<band height="350">
+			<textField>
+				<reportElement x="29" y="5" width="200" height="20" uuid="a1b2c3d4-e5f6-7890-abcd-ef1234567890"/>
+				<textFieldExpression><![CDATA[$F{total_sin_iva}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement x="388" y="227" width="168" height="40" uuid="cee74473-3b67-40f7-8742-8a952730640b"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="1" y="247" width="387" height="20" uuid="ace40cb0-c02e-49e4-8495-ac106c7b8bb2"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="1" y="227" width="387" height="20" uuid="b8177294-659e-4b00-b4de-06aef5bd6c88"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="388" y="207" width="63" height="20" uuid="8cbcb5b8-60b5-4d38-ba77-f655962ffdcc"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="243" y="247" width="67" height="20" uuid="d0e8466e-daf2-45eb-aa04-071c721cb4c5"/>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[TOTAL IVA]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="1" y="207" width="387" height="20" uuid="5da2e6f5-ef0c-425c-9965-884f883629b5"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="506" y="2" width="50" height="205" uuid="56f42933-c548-4198-8d84-e563a736ca80"/>
+			</rectangle>
+			<textField>
+				<reportElement x="1" y="227" width="386" height="20" uuid="ce9d2f46-25c1-45f0-8563-a8de0420de0a"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[util.NumberToWords.convertirNumero($F{total_sin_iva})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="1" y="207" width="100" height="20" uuid="2e4006a1-6fc9-4697-980f-10ec24328f85"/>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[ SUB TOTALES]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="451" y="2" width="55" height="205" uuid="84889992-9ef8-4686-a4f7-d326de5628f3"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="295" y="2" width="92" height="205" uuid="a391e5b7-1fc2-4a90-9267-40030e3911ad"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="506" y="207" width="50" height="20" uuid="76849df3-a7a4-456c-ba0a-8b10b789e0d4"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="100" y="2" width="195" height="205" uuid="ed785058-7e16-4261-a85c-4ca3e41b0863"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="1" y="247" width="71" height="20" uuid="8d95c17d-cd85-4f1e-ad4b-c5764ac30ba4"/>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[ LIQ IVA: 5%]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="388" y="2" width="63" height="205" uuid="79e38904-ff50-4314-ba2f-41f3a944f9d6"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="1" y="2" width="100" height="205" uuid="3e8c75a0-067f-48f0-a2fa-d8aba6d8c86d"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="451" y="207" width="55" height="20" uuid="b24c6dfe-8e65-4618-9571-6f5e5255bd84"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="127" y="247" width="26" height="20" uuid="9a73c8e4-506c-4683-bea0-ee9fc85a9c0c"/>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[10%]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="310" y="250" width="80" height="20" uuid="b2c3d4e5-f678-4901-bcde-f23456789012"/>
+				<textFieldExpression><![CDATA[$F{total_iva}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="163" y="250" width="80" height="20" uuid="7a221db7-4a91-4a23-a029-43304fdde319"/>
+				<textFieldExpression><![CDATA[$F{total_iva}]]></textFieldExpression>
+			</textField>
+			<subreport>
+				<reportElement x="30" y="32" width="200" height="100" uuid="3e8adf7b-703a-4cde-a216-c83500ab77c1"/>
+				<subreportParameter name="cod">
+					<subreportParameterExpression><![CDATA[$P{cod}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "detallecompra.jasper"]]></subreportExpression>
+			</subreport>
+			<textField>
+				<reportElement x="435" y="247" width="100" height="20" uuid="0c60b5d4-b7f9-42bc-a44e-4e0687226243"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{subtotal}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="518" y="207" width="57" height="20" uuid="0b8559b9-1823-49c3-b097-2c8803e1f7fb"/>
+				<textFieldExpression><![CDATA[$V{subtotal}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="45"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="54"/>
+	</pageFooter>
+	<summary>
+		<band height="42"/>
+	</summary>
+</jasperReport>
