@@ -1,7 +1,5 @@
-
 <%@ page import="java.sql.*, java.net.URLEncoder, java.text.SimpleDateFormat, java.util.*, java.util.Date" %>
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="java.sql.*, java.net.URLEncoder, java.text.SimpleDateFormat, java.util.*" %>
 <%
     // Obtener datos de la sesión
     String rol = (String) session.getAttribute("user_role");
@@ -87,33 +85,20 @@
                 pstmtUpdate.executeUpdate();
                 pstmtUpdate.close();
                 
-                // Registrar en ajustes_inventario (nueva tabla)
-                // Registrar en ajustes_inventario (nueva tabla)
-// Registrar en ajustes_inventario (nueva tabla)
-String sqlAjuste = "INSERT INTO ajustes_inventario (producto_id, codigo_producto, nombre_producto, tipo_ajuste, cantidad, stock_anterior, stock_nuevo, motivo, usuario_nombre, fecha_ajuste) VALUES (?, ?, ?, UPPER(?), ?, ?, ?, ?, ?, NOW())";
-PreparedStatement pstmtAjuste = conn.prepareStatement(sqlAjuste);
-pstmtAjuste.setInt(1, Integer.parseInt(productId));
-pstmtAjuste.setString(2, codigoProducto);
-pstmtAjuste.setString(3, nombreProducto);
-pstmtAjuste.setString(4, tipoAjuste);
-pstmtAjuste.setInt(5, cantidad);
-pstmtAjuste.setInt(6, stockActual);
-pstmtAjuste.setInt(7, nuevaCantidad);
-pstmtAjuste.setString(8, motivo != null ? motivo : "Ajuste de stock");
-pstmtAjuste.setString(9, nombre);
-pstmtAjuste.executeUpdate();
-pstmtAjuste.close();
-                // También mantener compatibilidad con tabla antigua (opcional)
-                String sqlMovimiento = "INSERT INTO movimientos_inventario (producto_id, tipo, cantidad, motivo, fecha, usuario) VALUES (?, ?, ?, ?, NOW(), ?)";
-                PreparedStatement pstmtMovimiento = conn.prepareStatement(sqlMovimiento);
-                pstmtMovimiento.setInt(1, Integer.parseInt(productId));
-                pstmtMovimiento.setString(2, tipoAjuste);
-                pstmtMovimiento.setInt(3, cantidad);
-                pstmtMovimiento.setString(4, motivo != null ? motivo : "Ajuste de stock");
-                pstmtMovimiento.setString(5, nombre);
-                
-                pstmtMovimiento.executeUpdate();
-                pstmtMovimiento.close();
+                // Registrar en ajustes_inventario
+                String sqlAjuste = "INSERT INTO ajustes_inventario (producto_id, codigo_producto, nombre_producto, tipo_ajuste, cantidad, stock_anterior, stock_nuevo, motivo, usuario_nombre, fecha_ajuste, estado) VALUES (?, ?, ?, UPPER(?), ?, ?, ?, ?, ?, NOW(), 'ACTIVO')";
+                PreparedStatement pstmtAjuste = conn.prepareStatement(sqlAjuste);
+                pstmtAjuste.setInt(1, Integer.parseInt(productId));
+                pstmtAjuste.setString(2, codigoProducto);
+                pstmtAjuste.setString(3, nombreProducto);
+                pstmtAjuste.setString(4, tipoAjuste);
+                pstmtAjuste.setInt(5, cantidad);
+                pstmtAjuste.setInt(6, stockActual);
+                pstmtAjuste.setInt(7, nuevaCantidad);
+                pstmtAjuste.setString(8, motivo != null ? motivo : "Ajuste de stock");
+                pstmtAjuste.setString(9, nombre);
+                pstmtAjuste.executeUpdate();
+                pstmtAjuste.close();
                 
                 // Confirmar transacción
                 conn.commit();
@@ -248,35 +233,28 @@ pstmtAjuste.close();
         conn = DriverManager.getConnection(url, user, password);
         
         StringBuilder sql = new StringBuilder(
-            "SELECT a.*, p.nombre as nombre_completo, p.codigo as codigo_producto " +
-            "FROM ajustes_inventario a " +
-            "LEFT JOIN productos p ON a.producto_id = p.id " +
-            "WHERE 1=1"
+            "SELECT * FROM ajustes_inventario WHERE 1=1"
         );
         
         List<Object> params = new ArrayList<>();
-        int paramIndex = 1;
         
         if (filtroProducto != null && !filtroProducto.isEmpty()) {
-            sql.append(" AND (p.nombre ILIKE ? OR p.codigo ILIKE ?)");
+            sql.append(" AND (nombre_producto ILIKE ? OR codigo_producto ILIKE ?)");
             params.add("%" + filtroProducto + "%");
             params.add("%" + filtroProducto + "%");
-            paramIndex += 2;
         }
         
         if (filtroTipo != null && !filtroTipo.isEmpty()) {
-            sql.append(" AND a.tipo_ajuste = ?");
+            sql.append(" AND tipo_ajuste = ?");
             params.add(filtroTipo);
-            paramIndex++;
         }
         
         if (filtroFecha != null && !filtroFecha.isEmpty()) {
-            sql.append(" AND DATE(a.fecha) = ?");
+            sql.append(" AND DATE(fecha_ajuste) = ?");
             params.add(filtroFecha);
-            paramIndex++;
         }
         
-        sql.append(" ORDER BY a.fecha DESC LIMIT 100");
+        sql.append(" ORDER BY fecha_ajuste DESC LIMIT 100");
         
         PreparedStatement pstmt = conn.prepareStatement(sql.toString());
         for (int i = 0; i < params.size(); i++) {
@@ -288,7 +266,7 @@ pstmtAjuste.close();
         while (rs.next()) {
             Map<String, String> movimiento = new HashMap<>();
             movimiento.put("id", rs.getString("id"));
-            movimiento.put("fecha", rs.getString("fecha"));
+            movimiento.put("fecha", rs.getString("fecha_ajuste"));
             movimiento.put("producto_id", rs.getString("producto_id"));
             movimiento.put("codigo_producto", rs.getString("codigo_producto"));
             movimiento.put("nombre_producto", rs.getString("nombre_producto"));
@@ -296,13 +274,13 @@ pstmtAjuste.close();
             movimiento.put("cantidad", rs.getString("cantidad"));
             movimiento.put("stock_anterior", rs.getString("stock_anterior"));
             movimiento.put("stock_nuevo", rs.getString("stock_nuevo"));
-            movimiento.put("diferencia", String.valueOf(
-                rs.getInt("stock_nuevo") - rs.getInt("stock_anterior")
-            ));
+            movimiento.put("diferencia", rs.getString("diferencia"));
             movimiento.put("motivo", rs.getString("motivo"));
-            movimiento.put("usuario", rs.getString("usuario"));
+            movimiento.put("usuario", rs.getString("usuario_nombre"));
             movimiento.put("referencia", rs.getString("referencia"));
-            movimiento.put("nombre_completo", rs.getString("nombre_completo"));
+            movimiento.put("estado", rs.getString("estado"));
+            movimiento.put("observaciones", rs.getString("observaciones"));
+            
             movimientos.add(movimiento);
         }
         rs.close();
@@ -324,21 +302,8 @@ pstmtAjuste.close();
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/dataTables.bootstrap5.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     
     <style>
-        :root {
-            --primary-color: #134A8B;
-            --secondary-color: #3498db;
-            --accent-color: #0d6efd;
-            --light-color: #f8f9fa;
-            --dark-color: #343a40;
-            --success-color: #198754;
-            --danger-color: #dc3545;
-            --warning-color: #ffc107;
-            --info-color: #17a2b8;
-        }
-        
         body {
             margin: 0;
             padding: 0;
@@ -351,7 +316,7 @@ pstmtAjuste.close();
         /* Sidebar */
         #sidebar {
             width: 260px;
-            background: linear-gradient(180deg, var(--accent-color) 0%, #0b5ed7 100%);
+            background: linear-gradient(180deg, #0d6efd 0%, #0b5ed7 100%);
             color: white;
             height: 100vh;
             position: fixed;
@@ -488,7 +453,7 @@ pstmtAjuste.close();
             justify-content: space-between;
             align-items: center;
             padding: 15px 25px;
-            background: linear-gradient(120deg, var(--primary-color), var(--secondary-color));
+            background: linear-gradient(120deg, #134A8B, #3498db);
             color: white;
             border-radius: 12px;
             margin-bottom: 25px;
@@ -521,7 +486,7 @@ pstmtAjuste.close();
         }
 
         .card-header {
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            background: linear-gradient(135deg, #134A8B, #3498db);
             color: white;
             border-radius: 12px 12px 0 0;
             padding: 20px;
@@ -531,7 +496,7 @@ pstmtAjuste.close();
 
         .form-label {
             font-weight: 600;
-            color: var(--dark-color);
+            color: #343a40;
         }
 
         .stock-info {
@@ -539,10 +504,25 @@ pstmtAjuste.close();
             border-radius: 8px;
             padding: 15px;
             margin-top: 10px;
-            border-left: 4px solid var(--primary-color);
+            border-left: 4px solid #134A8B;
         }
 
-        /* Estilos para tabla de movimientos */
+        /* TABLA CON HEADER AZUL DEL PROYECTO */
+        .table-custom thead th {
+            background: linear-gradient(135deg, #134A8B, #3498db) !important;
+            color: white !important;
+            border: none;
+            padding: 12px 8px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .table-custom tbody td {
+            padding: 10px 8px;
+            vertical-align: middle;
+            border-color: #e9ecef;
+        }
+
         .table-hover tbody tr:hover {
             background-color: rgba(19, 74, 139, 0.05);
             transform: translateY(-1px);
@@ -561,15 +541,22 @@ pstmtAjuste.close();
             border-left: 4px solid #ffc107;
         }
         
-        .badge-entrada { background-color: #28a745; }
-        .badge-salida { background-color: #dc3545; }
-        .badge-ajuste { background-color: #ffc107; }
+        .badge-entrada { 
+            background-color: #28a745;
+            font-size: 0.8rem;
+            padding: 5px 10px;
+        }
         
-        .filtros-movimientos {
-            background-color: #f8f9fa;
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 20px;
+        .badge-salida { 
+            background-color: #dc3545;
+            font-size: 0.8rem;
+            padding: 5px 10px;
+        }
+        
+        .badge-ajuste { 
+            background-color: #ffc107;
+            font-size: 0.8rem;
+            padding: 5px 10px;
         }
         
         .stats-card {
@@ -625,6 +612,231 @@ pstmtAjuste.close();
             color: white;
         }
 
+        /* Botones con colores del proyecto */
+        .btn-outline-primary {
+            border-color: #134A8B;
+            color: #134A8B;
+        }
+
+        .btn-outline-primary:hover {
+            background-color: #134A8B;
+            border-color: #134A8B;
+            color: white;
+        }
+
+        .btn-outline-info {
+            border-color: #3498db;
+            color: #3498db;
+        }
+
+        .btn-outline-info:hover {
+            background-color: #3498db;
+            border-color: #3498db;
+            color: white;
+        }
+
+        .btn-outline-danger {
+            border-color: #dc3545;
+            color: #dc3545;
+        }
+
+        .btn-outline-danger:hover {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            color: white;
+        }
+
+        /* BUSCADOR ESTÉTICO */
+        .search-container {
+            position: relative;
+            width: 320px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 45px 10px 40px;
+            border: 2px solid #e0e0e0;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            background-color: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 2px 12px rgba(52, 152, 219, 0.2);
+        }
+
+        .search-input::placeholder {
+            color: #9e9e9e;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #3498db;
+            font-size: 1rem;
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #9e9e9e;
+            cursor: pointer;
+            padding: 5px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .search-clear:hover {
+            color: #e74c3c;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .search-clear i {
+            font-size: 0.9rem;
+        }
+
+        .result-counter {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #3498db;
+            margin-top: 5px;
+            opacity: 0.8;
+            font-weight: 500;
+        }
+
+        /* Animación para el buscador */
+        @keyframes pulse {
+            0% { box-shadow: 0 2px 8px rgba(52, 152, 219, 0); }
+            50% { box-shadow: 0 2px 15px rgba(52, 152, 219, 0.3); }
+            100% { box-shadow: 0 2px 8px rgba(52, 152, 219, 0); }
+        }
+
+        .search-input:focus {
+            animation: pulse 2s infinite;
+        }
+
+        /* Tooltip para el contador */
+        .tooltip-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip-container:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background-color: #134A8B;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.8rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .tooltip-text::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #134A8B transparent transparent transparent;
+        }
+
+        /* Estado sin resultados */
+        .no-results td {
+            text-align: center;
+            padding: 40px 20px !important;
+            background-color: #f8f9fa;
+        }
+
+        .no-results i {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: #adb5bd;
+        }
+
+        .no-results .h5 {
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+
+        .no-results small {
+            color: #adb5bd;
+        }
+
+        /* Estilos para el formulario de ajuste */
+        .filter-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .filtros-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .product-select-item {
+            display: flex;
+            align-items: center;
+            padding: 5px 0;
+        }
+
+        .product-select-item .stock-badge {
+            margin-left: auto;
+            font-size: 0.8rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .stock-bajo {
+            background-color: #ffc107;
+            color: #212529;
+        }
+
+        .stock-normal {
+            background-color: #28a745;
+            color: white;
+        }
+
         /* Responsive */
         @media (max-width: 768px) {
             #sidebar {
@@ -649,36 +861,35 @@ pstmtAjuste.close();
                 flex-direction: column;
                 gap: 10px;
             }
+            
+            .btn-action {
+                padding: 4px 6px;
+                font-size: 0.7rem;
+            }
+            
+            .card-header > div {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .search-container {
+                width: 100%;
+            }
+        }
+
+        .text-success-bold {
+            color: #28a745 !important;
+            font-weight: 600;
         }
         
-        /* Animaciones */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+        .text-danger-bold {
+            color: #dc3545 !important;
+            font-weight: 600;
         }
         
-        .fade-in {
-            animation: fadeIn 0.5s ease-out;
-        }
-        
-        /* Scroll personalizado */
-        .table-responsive::-webkit-scrollbar {
-            height: 8px;
-            width: 8px;
-        }
-        
-        .table-responsive::-webkit-scrollbar-track {
-            background: #f1f1f1;
-            border-radius: 10px;
-        }
-        
-        .table-responsive::-webkit-scrollbar-thumb {
-            background: var(--secondary-color);
-            border-radius: 10px;
-        }
-        
-        .table-responsive::-webkit-scrollbar-thumb:hover {
-            background: var(--primary-color);
+        .text-warning-bold {
+            color: #ffc107 !important;
+            font-weight: 600;
         }
     </style>
 </head>
@@ -774,7 +985,7 @@ pstmtAjuste.close();
         </div>
         <div>
           <div class="fw-bold fs-5"><%= nombre %></div>
-          <div class="opacity-75">Ajustes de Inventario - Gestión Completa</div>
+          <div class="opacity-75">Gestión de Ajustes de Inventario</div>
         </div>
         <span class="rol-badge <%= "admin".equalsIgnoreCase(rol) ? "admin-badge" : "user-badge" %>">
           <i class="fas fa-shield-alt me-1"></i>
@@ -792,110 +1003,72 @@ pstmtAjuste.close();
         String tipo = request.getParameter("tipo");
         if (mensaje != null) {
     %>
-    <div class="alert alert-<%= tipo != null ? tipo : "info" %> alert-dismissible fade show fade-in">
+    <div class="alert alert-<%= tipo != null ? tipo : "info" %> alert-dismissible fade show">
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         <%= mensaje %>
     </div>
     <% } %>
 
-    <!-- Estadísticas rápidas -->
-    <div class="row mb-4 fade-in">
-        <div class="col-md-3 mb-3">
-            <div class="card text-center border-primary stats-card">
-                <div class="card-body">
-                    <i class="fas fa-exchange-alt stats-icon text-primary mb-3"></i>
-                    <h5 class="card-title text-primary">Total Ajustes</h5>
-                    <h3 class="text-primary"><%= totalMovimientos %></h3>
-                </div>
-            </div>
+    <!-- Formulario para nuevo ajuste -->
+    <div class="card">
+        <div class="card-header">
+            <span><i class="fas fa-exchange-alt me-2"></i>Registrar Nuevo Ajuste</span>
         </div>
         
-        <div class="col-md-3 mb-3">
-            <div class="card text-center border-success stats-card">
-                <div class="card-body">
-                    <i class="fas fa-plus-circle stats-icon text-success mb-3"></i>
-                    <h5 class="card-title text-success">Entradas</h5>
-                    <h3 class="text-success"><%= entradas %></h3>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-md-3 mb-3">
-            <div class="card text-center border-danger stats-card">
-                <div class="card-body">
-                    <i class="fas fa-minus-circle stats-icon text-danger mb-3"></i>
-                    <h5 class="card-title text-danger">Salidas</h5>
-                    <h3 class="text-danger"><%= salidas %></h3>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-md-3 mb-3">
-            <div class="card text-center border-warning stats-card">
-                <div class="card-body">
-                    <i class="fas fa-exclamation-triangle stats-icon text-warning mb-3"></i>
-                    <h5 class="card-title text-warning">Stock Bajo</h5>
-                    <h3 class="text-warning"><%= stockBajo %></h3>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row fade-in">
-        <!-- Formulario de Ajuste -->
-        <div class="col-lg-4">
-            <div class="card">
-                <div class="card-header">
-                    <i class="fas fa-exchange-alt me-2"></i>Registrar Ajuste
+        <div class="card-body">
+            <form method="POST" id="formAjusteStock">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="producto_id" class="form-label">Producto *</label>
+                        <select class="form-select" name="producto_id" id="producto_id" required>
+                            <option value="">Seleccionar producto...</option>
+                            <% for (Map<String, String> producto : productos) { 
+                                int stock = Integer.parseInt(producto.get("cantidad"));
+                                String stockClass = stock < 10 ? "stock-bajo" : "stock-normal";
+                                String stockText = stock < 10 ? "Stock bajo" : "Stock normal";
+                            %>
+                            <option value="<%= producto.get("id") %>" 
+                                    data-stock="<%= producto.get("cantidad") %>" 
+                                    data-codigo="<%= producto.get("codigo") %>"
+                                    data-nombre="<%= producto.get("nombre") %>">
+                                <%= producto.get("codigo") %> - <%= producto.get("nombre") %> 
+                                <span class="stock-badge <%= stockClass %>"><%= stock %></span>
+                            </option>
+                            <% } %>
+                        </select>
+                        <div class="form-text">Stock actual se mostrará al seleccionar</div>
+                    </div>
+                    
+                    <div class="col-md-2 mb-3">
+                        <label for="tipo_ajuste" class="form-label">Tipo *</label>
+                        <select class="form-select" name="tipo_ajuste" id="tipo_ajuste" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="entrada">Entrada</option>
+                            <option value="salida">Salida</option>
+                            <option value="ajuste">Ajuste</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-2 mb-3">
+                        <label for="cantidad" class="form-label">Cantidad *</label>
+                        <input type="number" class="form-control" name="cantidad" id="cantidad" 
+                               min="1" required placeholder="Ej: 10">
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <label for="motivo" class="form-label">Motivo *</label>
+                        <input type="text" class="form-control" name="motivo" id="motivo" 
+                               placeholder="Motivo del ajuste (requerido)" required>
+                    </div>
                 </div>
                 
-                <div class="card-body">
-                    <form method="POST" id="formAjusteStock">
-                        <div class="mb-3">
-                            <label for="producto_id" class="form-label">Producto *</label>
-                            <select class="form-select" name="producto_id" id="producto_id" required>
-                                <option value="">Seleccionar producto...</option>
-                                <% for (Map<String, String> producto : productos) { %>
-                                <option value="<%= producto.get("id") %>" 
-                                        data-stock="<%= producto.get("cantidad") %>" 
-                                        data-codigo="<%= producto.get("codigo") %>">
-                                    <%= producto.get("codigo") %> - <%= producto.get("nombre") %> (Stock: <%= producto.get("cantidad") %>)
-                                </option>
-                                <% } %>
-                            </select>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="tipo_ajuste" class="form-label">Tipo *</label>
-                                    <select class="form-select" name="tipo_ajuste" id="tipo_ajuste" required>
-                                        <option value="">Seleccionar...</option>
-                                        <option value="entrada">Entrada</option>
-                                        <option value="salida">Salida</option>
-                                        <option value="ajuste">Ajuste</option>
-                                    </select>
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="cantidad" class="form-label">Cantidad *</label>
-                                    <input type="number" class="form-control" name="cantidad" id="cantidad" 
-                                           min="1" required placeholder="Ej: 10">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="motivo" class="form-label">Motivo</label>
-                            <textarea class="form-control" name="motivo" id="motivo" rows="2" 
-                                      placeholder="Motivo del ajuste (requerido)"></textarea>
-                        </div>
-
-                        <!-- Información del stock actual -->
-                        <div id="stockInfo" class="stock-info" style="display: none;">
+                <!-- Información del stock actual -->
+                <div id="stockInfo" class="stock-info" style="display: none;">
+                    <div class="row align-items-center">
+                        <div class="col-md-3">
                             <h6 class="mb-2"><i class="fas fa-calculator me-2"></i>Resumen del Ajuste</h6>
+                        </div>
+                        <div class="col-md-9">
                             <div class="row">
                                 <div class="col-md-4">
                                     <small class="text-muted">Actual</small>
@@ -912,289 +1085,235 @@ pstmtAjuste.close();
                             </div>
                             <div class="mt-2 small" id="tipoAjusteInfo"></div>
                         </div>
-
-                        <div class="mt-4">
-                            <button type="submit" class="btn btn-success w-100">
-                                <i class="fas fa-save me-1"></i> Registrar Ajuste
-                            </button>
-                            <button type="reset" class="btn btn-outline-secondary w-100 mt-2" id="btnLimpiar">
-                                <i class="fas fa-undo me-1"></i> Limpiar Formulario
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-            
-            <!-- Información de ayuda -->
-            <div class="card mt-3">
-                <div class="card-header bg-light">
-                    <i class="fas fa-info-circle me-2"></i>Guía Rápida
-                </div>
-                <div class="card-body">
-                    <div class="accordion" id="accordionAyuda">
-                        <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
-                                    Tipos de Ajuste
-                                </button>
-                            </h2>
-                            <div id="collapseOne" class="accordion-collapse collapse" data-bs-parent="#accordionAyuda">
-                                <div class="accordion-body">
-                                    <p><strong>Entrada:</strong> Aumenta el stock disponible (compras, devoluciones).</p>
-                                    <p><strong>Salida:</strong> Disminuye el stock disponible (ventas, pérdidas).</p>
-                                    <p><strong>Ajuste:</strong> Establece un valor específico (conteo físico).</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
-                                    Motivos Comunes
-                                </button>
-                            </h2>
-                            <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordionAyuda">
-                                <div class="accordion-body">
-                                    <ul class="mb-0">
-                                        <li>Conteo físico de inventario</li>
-                                        <li>Daño o pérdida de productos</li>
-                                        <li>Devolución de cliente/proveedor</li>
-                                        <li>Ajuste por error de registro</li>
-                                        <li>Transferencia entre almacenes</li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                 </div>
+
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save me-1"></i> Registrar Ajuste
+                    </button>
+                    <button type="reset" class="btn btn-outline-secondary" id="btnLimpiar">
+                        <i class="fas fa-undo me-1"></i> Limpiar Formulario
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Historial de Ajustes con filtros -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-history me-2"></i>Historial de Ajustes</span>
+            <div class="d-flex align-items-center gap-3">
+                <div class="search-container tooltip-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" 
+                           class="form-control search-input" 
+                           id="buscadorAjustes" 
+                           placeholder="Buscar ajustes..."
+                           autocomplete="off">
+                    <button class="search-clear" onclick="limpiarBusquedaAjustes()" title="Limpiar búsqueda">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div id="resultCounter" class="result-counter"></div>
+                    <div class="tooltip-text">
+                        <strong>Consejos de búsqueda:</strong><br>
+                        • Busca por producto, código o usuario<br>
+                        • Presiona Enter para buscar<br>
+                        • Haz clic en la X para limpiar
+                    </div>
+                </div>
+                <button class="btn btn-light btn-sm" onclick="exportarExcel()" title="Exportar a Excel">
+                    <i class="fas fa-file-excel"></i>
+                </button>
+                <button class="btn btn-danger btn-sm" onclick="imprimirReporte()" title="Generar reporte PDF">
+                    <i class="fas fa-file-pdf"></i>
+                </button>
             </div>
         </div>
         
-        <!-- Historial de Ajustes -->
-        <div class="col-lg-8">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <span><i class="fas fa-history me-2"></i>Historial de Ajustes</span>
-                    <div>
-                        <button class="btn btn-sm btn-outline-primary me-2" onclick="exportarExcel()">
-                            <i class="fas fa-file-excel me-1"></i> Excel
-                        </button>
-                        <button class="btn btn-sm btn-outline-danger" onclick="imprimirReporte()">
-                            <i class="fas fa-print me-1"></i> PDF
-                        </button>
+        <div class="card-body">
+            <!-- Filtros -->
+            <div class="filter-card">
+                <h6 class="mb-3">
+                    <i class="fas fa-filter me-2"></i>Filtrar Historial
+                </h6>
+                <form method="GET" id="formFiltros" class="filtros-row">
+                    <div class="filter-group">
+                        <input type="text" name="filtroProducto" class="form-control" 
+                               placeholder="Producto o código" value="<%= filtroProducto != null ? filtroProducto : "" %>">
                     </div>
-                </div>
-                
-                <div class="card-body">
-                    <!-- Filtros -->
-                    <div class="filtros-movimientos mb-4">
-                        <form method="GET" id="formFiltros" class="row g-3">
-                            <div class="col-md-4">
-                                <div class="input-group">
-                                    <span class="input-group-text"><i class="fas fa-search"></i></span>
-                                    <input type="text" name="filtroProducto" class="form-control" 
-                                           placeholder="Producto o código" value="<%= filtroProducto != null ? filtroProducto : "" %>">
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <select name="filtroTipo" class="form-select">
-                                    <option value="">Todos los tipos</option>
-                                    <option value="ENTRADA" <%= "ENTRADA".equals(filtroTipo) ? "selected" : "" %>>Entrada</option>
-                                    <option value="SALIDA" <%= "SALIDA".equals(filtroTipo) ? "selected" : "" %>>Salida</option>
-                                    <option value="AJUSTE" <%= "AJUSTE".equals(filtroTipo) ? "selected" : "" %>>Ajuste</option>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <input type="date" name="filtroFecha" class="form-control flatpickr" 
-                                       value="<%= filtroFecha != null ? filtroFecha : "" %>">
-                            </div>
-                            <div class="col-md-2">
-                                <div class="d-grid gap-2">
-                                    <button type="submit" class="btn btn-primary">
-                                        <i class="fas fa-filter me-1"></i> Filtrar
-                                    </button>
-                                    <a href="ajusteinventario.jsp" class="btn btn-outline-secondary">
-                                        <i class="fas fa-times me-1"></i> Limpiar
-                                    </a>
-                                </div>
-                            </div>
-                        </form>
+                    <div class="filter-group">
+                        <select name="filtroTipo" class="form-select">
+                            <option value="">Todos los tipos</option>
+                            <option value="ENTRADA" <%= "ENTRADA".equals(filtroTipo) ? "selected" : "" %>>Entrada</option>
+                            <option value="SALIDA" <%= "SALIDA".equals(filtroTipo) ? "selected" : "" %>>Salida</option>
+                            <option value="AJUSTE" <%= "AJUSTE".equals(filtroTipo) ? "selected" : "" %>>Ajuste</option>
+                        </select>
                     </div>
-                    
-                    <% if (movimientos.isEmpty()) { %>
-                        <div class="text-center py-5">
-                            <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
-                            <h5 class="text-muted">No hay ajustes registrados</h5>
-                            <p class="text-muted">Comienza registrando tu primer ajuste usando el formulario</p>
+                    <div class="filter-group">
+                        <input type="date" name="filtroFecha" class="form-control" 
+                               value="<%= filtroFecha != null ? filtroFecha : "" %>">
+                    </div>
+                    <div class="filter-group" style="flex: 0.5;">
+                        <div class="d-grid gap-2 d-md-flex">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-filter me-1"></i> Filtrar
+                            </button>
+                            <a href="ajusteinventario.jsp" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i>
+                            </a>
                         </div>
-                    <% } else { %>
-                        <div class="table-responsive">
-    <table id="tablaAjustes" class="table table-hover table-sm">
-        <thead class="table-dark">
-            <tr>
-                <th>Fecha</th>
-                <th>Producto</th>
-                <th>Tipo</th>
-                <th>Cantidad</th>
-                <th>Stock Anterior</th>
-                <th>Stock Nuevo</th>
-                <th>Usuario</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            <% for (Map<String, String> movimiento : movimientos) { 
-                String tipoMovimiento = movimiento.get("tipo_ajuste"); // Cambiado de "tipo" a "tipoMovimiento"
-                String rowClass = "";
-                String badgeClass = "";
-                String iconClass = "";
-                
-                if ("ENTRADA".equals(tipoMovimiento)) {
-                    rowClass = "movimiento-entrada";
-                    badgeClass = "badge-entrada";
-                    iconClass = "fa-plus-circle";
-                } else if ("SALIDA".equals(tipoMovimiento)) {
-                    rowClass = "movimiento-salida";
-                    badgeClass = "badge-salida";
-                    iconClass = "fa-minus-circle";
-                } else {
-                    rowClass = "movimiento-ajuste";
-                    badgeClass = "badge-ajuste";
-                    iconClass = "fa-exchange-alt";
-                }
-                
-                int diferencia = Integer.parseInt(movimiento.get("diferencia"));
-                String diferenciaTexto = diferencia > 0 ? "+" + diferencia : String.valueOf(diferencia);
-                
-                // Parsear la fecha de forma segura
-                String fechaStr = movimiento.get("fecha");
-                String fechaFormateada = "";
-                String horaFormateada = "";
-                
-                try {
-                    if (fechaStr != null && !fechaStr.isEmpty()) {
-                        // Formato original de PostgreSQL: "2025-01-15 14:30:45.123456"
-                        SimpleDateFormat formatoOriginal = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-                        // Algunas veces puede tener microsegundos, tomamos solo la parte hasta los segundos
-                        if (fechaStr.contains(".")) {
-                            fechaStr = fechaStr.substring(0, fechaStr.indexOf('.'));
-                        }
-                        Date fecha = formatoOriginal.parse(fechaStr);
-                        
-                        SimpleDateFormat formatoFecha = new SimpleDateFormat("dd/MM/yyyy");
-                        SimpleDateFormat formatoHora = new SimpleDateFormat("HH:mm");
-                        
-                        fechaFormateada = formatoFecha.format(fecha);
-                        horaFormateada = formatoHora.format(fecha);
-                    }
-                } catch (Exception e) {
-                    fechaFormateada = fechaStr != null ? fechaStr.substring(0, 10) : "";
-                    horaFormateada = fechaStr != null && fechaStr.length() > 11 ? fechaStr.substring(11, 16) : "";
-                }
-            %>
-            <tr class="<%= rowClass %>">
-                <td>
-                    <small>
-                        <%= fechaFormateada %>
-                        <br>
-                        <span class="text-muted">
-                            <%= horaFormateada %>
-                        </span>
-                    </small>
-                </td>
-                <td>
-                    <div class="fw-bold"><%= movimiento.get("codigo_producto") != null ? movimiento.get("codigo_producto") : "" %></div>
-                    <small class="text-muted"><%= movimiento.get("nombre_producto") != null ? movimiento.get("nombre_producto") : "" %></small>
-                </td>
-                <td>
-                    <span class="badge <%= badgeClass %>">
-                        <i class="fas <%= iconClass %> me-1"></i>
-                        <%= tipoMovimiento != null ? tipoMovimiento : "" %>
-                    </span>
-                </td>
-                <td class="fw-bold <%= 
-                    "ENTRADA".equals(tipoMovimiento) ? "text-success" : 
-                    "SALIDA".equals(tipoMovimiento) ? "text-danger" : "text-warning" 
-                %>">
-                    <%= movimiento.get("cantidad") != null ? movimiento.get("cantidad") : "0" %>
-                </td>
-                <td><%= movimiento.get("stock_anterior") != null ? movimiento.get("stock_anterior") : "0" %></td>
-                <td><%= movimiento.get("stock_nuevo") != null ? movimiento.get("stock_nuevo") : "0" %></td>
-                <td>
-                    <small><%= movimiento.get("usuario") != null ? movimiento.get("usuario") : "Sistema" %></small>
-                </td>
-                <td>
-                    <div class="btn-group btn-group-sm">
-                        <button class="btn btn-view btn-action ver-detalle" 
-                                data-id="<%= movimiento.get("id") %>"
-                                title="Ver Detalles">
-                            <i class="fas fa-eye"></i>
-                        </button>
-                        <button class="btn btn-print btn-action imprimir-detalle"
-                                data-id="<%= movimiento.get("id") %>"
-                                title="Imprimir">
-                            <i class="fas fa-print"></i>
-                        </button>
                     </div>
-                </td>
-            </tr>
-            <% } %>
-        </tbody>
-    </table>
-</div>
-                        
-                        <!-- Paginación -->
-                        <div class="d-flex justify-content-between align-items-center mt-3">
-                            <div class="text-muted">
-                                Mostrando <%= movimientos.size() %> ajustes
-                            </div>
-                            <nav>
-                                <ul class="pagination pagination-sm mb-0">
-                                    <li class="page-item disabled">
-                                        <a class="page-link" href="#" tabindex="-1">Anterior</a>
-                                    </li>
-                                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                                    <li class="page-item"><a class="page-link" href="#">2</a></li>
-                                    <li class="page-item"><a class="page-link" href="#">3</a></li>
-                                    <li class="page-item">
-                                        <a class="page-link" href="#">Siguiente</a>
-                                    </li>
-                                </ul>
-                            </nav>
-                        </div>
-                    <% } %>
-                </div>
+                </form>
             </div>
             
-            <!-- Resumen de Tipos -->
-            <div class="row mt-3">
-                <div class="col-md-4">
-                    <div class="card bg-success bg-opacity-10">
-                        <div class="card-body text-center">
-                            <i class="fas fa-plus-circle fa-2x text-success mb-2"></i>
-                            <h5 class="card-title">Entradas</h5>
-                            <p class="card-text"><%= entradas %> registros</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card bg-danger bg-opacity-10">
-                        <div class="card-body text-center">
-                            <i class="fas fa-minus-circle fa-2x text-danger mb-2"></i>
-                            <h5 class="card-title">Salidas</h5>
-                            <p class="card-text"><%= salidas %> registros</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card bg-warning bg-opacity-10">
-                        <div class="card-body text-center">
-                            <i class="fas fa-exchange-alt fa-2x text-warning mb-2"></i>
-                            <h5 class="card-title">Ajustes</h5>
-                            <p class="card-text"><%= ajustes %> registros</p>
-                        </div>
-                    </div>
-                </div>
+            <!-- Tabla de ajustes -->
+            <div class="table-responsive">
+                <table class="table table-hover table-striped table-custom" id="tablaAjustes">
+                    <thead>
+                        <tr>
+                            <th width="120">Fecha</th>
+                            <th>Producto</th>
+                            <th width="100">Tipo</th>
+                            <th width="80" class="text-center">Cantidad</th>
+                            <th width="80" class="text-center">Stock Ant.</th>
+                            <th width="80" class="text-center">Stock Nuevo</th>
+                            <th width="100" class="text-center">Diferencia</th>
+                            <th width="120">Usuario</th>
+                            <th width="80" class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (movimientos.isEmpty()) { %>
+                            <tr class="no-results">
+                                <td colspan="9" class="text-center py-4">
+                                    <i class="fas fa-inbox fa-2x mb-3 text-muted"></i>
+                                    <div class="h5 text-muted">No hay ajustes registrados</div>
+                                    <small class="text-muted">Comienza registrando tu primer ajuste</small>
+                                </td>
+                            </tr>
+                        <% } else { 
+                            for (Map<String, String> movimiento : movimientos) { 
+                                String tipoMovimiento = movimiento.get("tipo_ajuste");
+                                String rowClass = "";
+                                String badgeClass = "";
+                                String iconClass = "";
+                                
+                                if ("ENTRADA".equals(tipoMovimiento)) {
+                                    rowClass = "movimiento-entrada";
+                                    badgeClass = "badge-entrada";
+                                    iconClass = "fa-plus-circle";
+                                } else if ("SALIDA".equals(tipoMovimiento)) {
+                                    rowClass = "movimiento-salida";
+                                    badgeClass = "badge-salida";
+                                    iconClass = "fa-minus-circle";
+                                } else {
+                                    rowClass = "movimiento-ajuste";
+                                    badgeClass = "badge-ajuste";
+                                    iconClass = "fa-exchange-alt";
+                                }
+                                
+                                int diferencia = movimiento.get("diferencia") != null ? Integer.parseInt(movimiento.get("diferencia")) : 0;
+                                String diferenciaTexto = diferencia > 0 ? "+" + diferencia : String.valueOf(diferencia);
+                                
+                                // Parsear la fecha
+                                String fechaStr = movimiento.get("fecha");
+                                String fechaFormateada = "";
+                                String horaFormateada = "";
+                                
+                                try {
+                                    if (fechaStr != null && !fechaStr.isEmpty()) {
+                                        if (fechaStr.contains(".")) {
+                                            fechaStr = fechaStr.substring(0, fechaStr.indexOf('.'));
+                                        }
+                                        SimpleDateFormat formatoOriginal = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+                                        Date fecha = formatoOriginal.parse(fechaStr);
+                                        
+                                        SimpleDateFormat formatoFecha = new SimpleDateFormat("dd/MM/yyyy");
+                                        SimpleDateFormat formatoHora = new SimpleDateFormat("HH:mm");
+                                        
+                                        fechaFormateada = formatoFecha.format(fecha);
+                                        horaFormateada = formatoHora.format(fecha);
+                                    }
+                                } catch (Exception e) {
+                                    fechaFormateada = fechaStr != null && fechaStr.length() >= 10 ? fechaStr.substring(0, 10) : "";
+                                    horaFormateada = fechaStr != null && fechaStr.length() > 11 ? fechaStr.substring(11, 16) : "";
+                                }
+                        %>
+                        <tr class="<%= rowClass %>">
+                            <td>
+                                <div class="small"><%= fechaFormateada %></div>
+                                <div class="text-muted"><small><%= horaFormateada %></small></div>
+                            </td>
+                            <td>
+                                <div class="fw-bold">
+                                    <%= movimiento.get("codigo_producto") != null ? movimiento.get("codigo_producto") : "" %>
+                                </div>
+                                <div class="small text-muted text-truncate" style="max-width: 200px;">
+                                    <%= movimiento.get("nombre_producto") != null ? movimiento.get("nombre_producto") : "" %>
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge <%= badgeClass %>">
+                                    <i class="fas <%= iconClass %> me-1"></i>
+                                    <%= tipoMovimiento != null ? tipoMovimiento : "" %>
+                                </span>
+                            </td>
+                            <td class="text-center fw-bold <%= 
+                                "ENTRADA".equals(tipoMovimiento) ? "text-success-bold" : 
+                                "SALIDA".equals(tipoMovimiento) ? "text-danger-bold" : "text-warning-bold" 
+                            %>">
+                                <%= movimiento.get("cantidad") != null ? movimiento.get("cantidad") : "0" %>
+                            </td>
+                            <td class="text-center">
+                                <%= movimiento.get("stock_anterior") != null ? movimiento.get("stock_anterior") : "0" %>
+                            </td>
+                            <td class="text-center fw-bold">
+                                <%= movimiento.get("stock_nuevo") != null ? movimiento.get("stock_nuevo") : "0" %>
+                            </td>
+                            <td class="text-center fw-bold <%= 
+                                diferencia > 0 ? "text-success-bold" : 
+                                diferencia < 0 ? "text-danger-bold" : "text-warning-bold" 
+                            %>">
+                                <%= diferenciaTexto %>
+                            </td>
+                            <td>
+                                <small><%= movimiento.get("usuario") != null ? movimiento.get("usuario") : "Sistema" %></small>
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-primary ver-detalle" 
+                                            data-id="<%= movimiento.get("id") %>"
+                                            title="Ver Detalles">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger imprimir-detalle"
+                                            data-id="<%= movimiento.get("id") %>"
+                                            title="Imprimir">
+                                        <i class="fas fa-print"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <% } } %>
+                    </tbody>
+                </table>
             </div>
+            
+            <% if (!movimientos.isEmpty()) { %>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div class="text-muted small">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Mostrando <%= movimientos.size() %> ajustes
+                    </div>
+                    <div class="small">
+                        <span class="badge bg-success me-2">Entrada</span>
+                        <span class="badge bg-danger me-2">Salida</span>
+                        <span class="badge bg-warning">Ajuste</span>
+                    </div>
+                </div>
+            <% } %>
         </div>
     </div>
 </div>
@@ -1203,18 +1322,18 @@ pstmtAjuste.close();
 <div class="modal fade" id="modalDetalle" tabindex="-1" aria-labelledby="modalDetalleLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="modalDetalleLabel">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
                     <i class="fas fa-file-alt me-2"></i>Detalles del Ajuste
                 </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="row">
                     <div class="col-md-6">
                         <table class="table table-sm">
                             <tr>
-                                <th class="text-muted">ID Ajuste:</th>
+                                <th class="text-muted" style="width: 150px;">ID Ajuste:</th>
                                 <td id="detalle-id"></td>
                             </tr>
                             <tr>
@@ -1270,6 +1389,14 @@ pstmtAjuste.close();
                                 <th class="text-muted">Referencia:</th>
                                 <td id="detalle-referencia"></td>
                             </tr>
+                            <tr>
+                                <th class="text-muted">Diferencia:</th>
+                                <td id="detalle-diferencia"></td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted">Estado:</th>
+                                <td id="detalle-estado"></td>
+                            </tr>
                         </table>
                     </div>
                 </div>
@@ -1290,8 +1417,7 @@ pstmtAjuste.close();
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.5/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.5/js/dataTables.bootstrap5.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
 <script>
     $(document).ready(function() {
@@ -1300,21 +1426,26 @@ pstmtAjuste.close();
             language: {
                 url: '//cdn.datatables.net/plug-ins/1.13.5/i18n/es-ES.json'
             },
-            pageLength: 10,
+            pageLength: 25,
             order: [[0, 'desc']],
             responsive: true,
             dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>rt<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
             columnDefs: [
-                { orderable: false, targets: 7 } // Columna de acciones no ordenable
+                { orderable: false, targets: 8 } // Columna de acciones
             ]
         });
         
-        // Inicializar datepicker
-        flatpickr(".flatpickr", {
-            locale: "es",
-            dateFormat: "Y-m-d",
-            maxDate: "today"
-        });
+        // Variables para búsqueda
+        let todosAjustes = "";
+        let searchTimeout = null;
+        
+        // Guardar todos los ajustes
+        setTimeout(function() {
+            todosAjustes = $('#tablaAjustes').DataTable().data().toArray();
+            actualizarContadorAjustes();
+            $('.search-clear').css('display', 'none');
+            $('#buscadorAjustes').focus();
+        }, 500);
         
         // Calcular nuevo stock cuando cambien los valores
         function calcularNuevoStock() {
@@ -1322,13 +1453,12 @@ pstmtAjuste.close();
             const tipoAjuste = $('#tipo_ajuste').val();
             const cantidad = parseInt($('#cantidad').val()) || 0;
             const stockActual = parseInt(productoSelect.find('option:selected').data('stock')) || 0;
-            const codigoProducto = productoSelect.find('option:selected').data('codigo') || '';
             
             let nuevoStock = stockActual;
             let diferencia = 0;
             let tipoInfo = "";
             
-            if (tipoAjuste && cantidad > 0) {
+            if (productoSelect.val() && tipoAjuste && cantidad > 0) {
                 switch(tipoAjuste) {
                     case 'entrada':
                         nuevoStock = stockActual + cantidad;
@@ -1337,10 +1467,9 @@ pstmtAjuste.close();
                         break;
                     case 'salida':
                         if (cantidad > stockActual) {
-                            $('#cantidad').val(stockActual);
-                            nuevoStock = 0;
-                            diferencia = -stockActual;
-                            tipoInfo = `<span class="badge bg-warning">¡Atención!</span> La salida no puede exceder el stock actual. Se ajustará a ${stockActual} unidades.`;
+                            nuevoStock = stockActual - cantidad;
+                            diferencia = -cantidad;
+                            tipoInfo = `<span class="badge bg-danger">¡Advertencia!</span> La salida excede el stock actual.`;
                         } else {
                             nuevoStock = stockActual - cantidad;
                             diferencia = -cantidad;
@@ -1353,27 +1482,25 @@ pstmtAjuste.close();
                         tipoInfo = `<span class="badge bg-warning">Ajuste</span> Se establecerá el stock en ${cantidad} unidades.`;
                         break;
                 }
-            }
-            
-            // Actualizar la información
-            $('#stockActual').text(stockActual);
-            $('#nuevoStock').text(nuevoStock);
-            $('#diferencia').text(diferencia > 0 ? '+' + diferencia : diferencia);
-            $('#tipoAjusteInfo').html(tipoInfo);
-            
-            // Colores para la diferencia
-            const diferenciaSpan = $('#diferencia');
-            diferenciaSpan.removeClass('text-success text-danger text-warning');
-            if (diferencia > 0) {
-                diferenciaSpan.addClass('text-success');
-            } else if (diferencia < 0) {
-                diferenciaSpan.addClass('text-danger');
-            } else {
-                diferenciaSpan.addClass('text-warning');
-            }
-            
-            // Mostrar/ocultar información
-            if (productoSelect.val() && tipoAjuste && cantidad > 0) {
+                
+                // Actualizar la información
+                $('#stockActual').text(stockActual);
+                $('#nuevoStock').text(nuevoStock);
+                $('#diferencia').text(diferencia > 0 ? '+' + diferencia : diferencia);
+                $('#tipoAjusteInfo').html(tipoInfo);
+                
+                // Colores para la diferencia
+                const diferenciaSpan = $('#diferencia');
+                diferenciaSpan.removeClass('text-success text-danger text-warning');
+                if (diferencia > 0) {
+                    diferenciaSpan.addClass('text-success');
+                } else if (diferencia < 0) {
+                    diferenciaSpan.addClass('text-danger');
+                } else {
+                    diferenciaSpan.addClass('text-warning');
+                }
+                
+                // Mostrar información
                 $('#stockInfo').show();
             } else {
                 $('#stockInfo').hide();
@@ -1399,21 +1526,15 @@ pstmtAjuste.close();
             const cantidad = $('#cantidad').val();
             const motivo = $('#motivo').val();
             
-            if (!producto || !tipoAjuste || !cantidad) {
+            if (!producto || !tipoAjuste || !cantidad || !motivo.trim()) {
                 e.preventDefault();
-                showAlert('Por favor, complete todos los campos obligatorios.', 'warning');
+                mostrarMensaje('Por favor, complete todos los campos obligatorios.', 'warning');
                 return false;
             }
             
             if (parseInt(cantidad) <= 0) {
                 e.preventDefault();
-                showAlert('La cantidad debe ser mayor a 0.', 'warning');
-                return false;
-            }
-            
-            if (!motivo || motivo.trim() === '') {
-                e.preventDefault();
-                showAlert('Por favor, ingrese un motivo para el ajuste.', 'warning');
+                mostrarMensaje('La cantidad debe ser mayor a 0.', 'warning');
                 return false;
             }
             
@@ -1422,7 +1543,7 @@ pstmtAjuste.close();
                 const stockActual = parseInt($('#producto_id').find('option:selected').data('stock'));
                 if (parseInt(cantidad) > stockActual) {
                     e.preventDefault();
-                    showAlert(`La cantidad de salida (${cantidad}) no puede exceder el stock actual (${stockActual}).`, 'danger');
+                    mostrarMensaje(`La cantidad de salida (${cantidad}) no puede exceder el stock actual (${stockActual}).`, 'danger');
                     return false;
                 }
             }
@@ -1463,12 +1584,130 @@ pstmtAjuste.close();
             cargarDetalleAjuste(id);
         });
         
-        // Imprimir detalle
+        // Imprimir detalle individual
         $(document).on("click", ".imprimir-detalle", function(){
             let id = $(this).data("id");
             window.open('reporteAjusteIndividual.jsp?id=' + id, '_blank');
         });
+        
+        // Función para filtrar ajustes
+        function filtrarAjustes() {
+            clearTimeout(searchTimeout);
+            
+            $('#resultCounter').html('<i class="fas fa-spinner fa-spin"></i>');
+            
+            searchTimeout = setTimeout(function() {
+                const busqueda = $('#buscadorAjustes').val().toLowerCase().trim();
+                
+                // Mostrar/ocultar botón de limpiar
+                if (busqueda !== '') {
+                    $('.search-clear').css('display', 'flex');
+                } else {
+                    $('.search-clear').css('display', 'none');
+                }
+                
+                if (busqueda === '') {
+                    $('#tablaAjustes').DataTable().search('').draw();
+                    actualizarContadorAjustes();
+                    return;
+                }
+                
+                // Aplicar búsqueda a DataTable
+                $('#tablaAjustes').DataTable().search(busqueda).draw();
+                
+                // Contar resultados
+                const resultados = $('#tablaAjustes').DataTable().rows({ search: 'applied' }).count();
+                actualizarContadorAjustes(resultados, busqueda);
+            }, 300);
+        }
+        
+        // Función para limpiar la búsqueda
+        function limpiarBusquedaAjustes() {
+            $('#buscadorAjustes').val('');
+            $('#tablaAjustes').DataTable().search('').draw();
+            actualizarContadorAjustes();
+            $('.search-clear').css('display', 'none');
+            $('#buscadorAjustes').focus();
+        }
+        
+        // Función para actualizar el contador
+        function actualizarContadorAjustes(filtrados = null, busqueda = '') {
+            let total = $('#tablaAjustes').DataTable().rows().count();
+            let contador = filtrados !== null ? filtrados : total;
+            
+            let texto = '';
+            if (filtrados !== null && busqueda !== '') {
+                if (contador === 0) {
+                    texto = 'No se encontraron resultados';
+                } else if (contador === 1) {
+                    texto = '1 ajuste encontrado';
+                } else {
+                    texto = contador + ' de ' + total + ' ajustes';
+                }
+            } else {
+                if (total === 1) {
+                    texto = '1 ajuste en total';
+                } else if (total === 0) {
+                    texto = 'No hay ajustes registrados';
+                } else {
+                    texto = total + ' ajustes en total';
+                }
+            }
+            
+            $('#resultCounter').fadeOut(100, function() {
+                $(this).text(texto).fadeIn(200);
+            });
+        }
+        
+        // Buscar al escribir
+        $('#buscadorAjustes').on('keyup', function() {
+            filtrarAjustes();
+        });
+        
+        // Buscar al presionar Enter
+        $('#buscadorAjustes').keypress(function(e) {
+            if (e.which === 13) {
+                filtrarAjustes();
+                return false;
+            }
+        });
+        
+        // Mostrar/ocultar botón de limpiar según contenido
+        $('#buscadorAjustes').on('input', function() {
+            if ($(this).val() !== '') {
+                $('.search-clear').css('display', 'flex');
+            } else {
+                $('.search-clear').css('display', 'none');
+            }
+        });
+        
+        // Efecto de hover en el contador
+        $('#resultCounter').hover(
+            function() {
+                $(this).css('opacity', '1');
+            },
+            function() {
+                $(this).css('opacity', '0.8');
+            }
+        );
     });
+    
+    // Función para mostrar mensajes
+    function mostrarMensaje(texto, tipo = "info") {
+        const alertDiv = $(`
+            <div class="alert alert-${tipo} alert-dismissible fade show" role="alert" 
+                 style="position: fixed; top: 20px; right: 20px; z-index: 1050; min-width: 300px;">
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                ${texto}
+            </div>
+        `);
+        
+        $('body').append(alertDiv);
+        
+        setTimeout(() => {
+            alertDiv.alert('close');
+        }, 5000);
+    }
     
     // Función para cargar detalles de un ajuste
     function cargarDetalleAjuste(idAjuste) {
@@ -1478,93 +1717,79 @@ pstmtAjuste.close();
             dataType: 'json',
             success: function(data) {
                 if (data.error) {
-                    showAlert('Error al cargar los detalles: ' + data.error, 'danger');
+                    mostrarMensaje('Error al cargar los detalles: ' + data.error, 'danger');
                     return;
                 }
                 
+                // Formatear fecha
+                let fechaFormateada = data.fecha || '';
+                if (fechaFormateada && fechaFormateada.includes(' ')) {
+                    let fechaParts = fechaFormateada.split(' ');
+                    fechaFormateada = fechaParts[0] + ' ' + fechaParts[1].substring(0, 8);
+                }
+                
+                // Determinar clases para el tipo de ajuste
+                let tipoClass = 'bg-warning';
+                let tipoText = data.tipo_ajuste;
+                if (data.tipo_ajuste === 'ENTRADA') {
+                    tipoClass = 'bg-success';
+                    tipoText = 'Entrada (+)';
+                } else if (data.tipo_ajuste === 'SALIDA') {
+                    tipoClass = 'bg-danger';
+                    tipoText = 'Salida (-)';
+                } else {
+                    tipoText = 'Ajuste (=)';
+                }
+                
+                // Determinar clases para el estado
+                let estadoClass = data.estado === 'ACTIVO' ? 'bg-success' : 'bg-secondary';
+                
                 // Llenar la información del ajuste
                 $("#detalle-id").text(data.id);
-                $("#detalle-fecha").text(data.fecha);
+                $("#detalle-fecha").text(fechaFormateada);
                 $("#detalle-producto").text(data.nombre_producto);
                 $("#detalle-codigo").text(data.codigo_producto);
-                $("#detalle-tipo").text(data.tipo_ajuste);
+                $("#detalle-tipo").html('<span class="badge ' + tipoClass + '">' + tipoText + '</span>');
                 $("#detalle-cantidad").text(data.cantidad);
                 $("#detalle-stock-anterior").text(data.stock_anterior);
                 $("#detalle-stock-nuevo").text(data.stock_nuevo);
-                $("#detalle-motivo").text(data.motivo || 'N/A');
-                $("#detalle-usuario").text(data.usuario || 'N/A');
-                $("#detalle-referencia").text(data.referencia || 'N/A');
+                
+                // Formatear diferencia con color
+                let difText = data.diferencia > 0 ? '+' + data.diferencia : data.diferencia;
+                let difClass = data.diferencia > 0 ? 'text-success fw-bold' : data.diferencia < 0 ? 'text-danger fw-bold' : 'text-warning fw-bold';
+                $("#detalle-diferencia").html('<span class="' + difClass + '">' + difText + '</span>');
+                
+                $("#detalle-motivo").text(data.motivo || 'No especificado');
+                $("#detalle-usuario").text(data.usuario || 'Sistema');
+                $("#detalle-referencia").text(data.referencia || 'No disponible');
+                $("#detalle-estado").html('<span class="badge ' + estadoClass + '">' + (data.estado || 'ACTIVO') + '</span>');
                 
                 // Mostrar el modal
                 var modal = new bootstrap.Modal(document.getElementById('modalDetalle'));
                 modal.show();
             },
             error: function(xhr, status, error) {
-                showAlert('Error al cargar los detalles del ajuste: ' + error, 'danger');
-                console.error("Error cargando detalles:", error);
+                mostrarMensaje('Error al cargar los detalles del ajuste: ' + error, 'danger');
             }
         });
     }
     
-    // Función para mostrar alertas
-    function showAlert(message, type) {
-        const alertClass = type === 'success' ? 'alert-success' : 
-                          type === 'warning' ? 'alert-warning' : 
-                          type === 'danger' ? 'alert-danger' : 'alert-info';
-        
-        // Crear alerta temporal
-        const alertDiv = $(`
-            <div class="alert ${alertClass} alert-dismissible fade show" role="alert" 
-                 style="position: fixed; top: 20px; right: 20px; z-index: 1050; min-width: 300px;">
-                ${message}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        `);
-        
-        $('body').append(alertDiv);
-        
-        // Auto-eliminar después de 5 segundos
-        setTimeout(() => {
-            alertDiv.alert('close');
-        }, 5000);
-    }
-    
     // Función para exportar a Excel
     function exportarExcel() {
-        // Convertir tabla a CSV
-        let csv = [];
-        let rows = document.querySelectorAll("#tablaAjustes tr");
+        const table = document.getElementById('tablaAjustes');
+        const ws = XLSX.utils.table_to_sheet(table);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Ajustes");
         
-        for (let i = 0; i < rows.length; i++) {
-            let row = [], cols = rows[i].querySelectorAll("td, th");
-            
-            for (let j = 0; j < cols.length - 1; j++) { // Excluir columna de acciones
-                row.push(cols[j].innerText);
-            }
-            
-            csv.push(row.join(","));        
-        }
+        const fecha = new Date().toISOString().slice(0,10);
+        XLSX.writeFile(wb, `ajustes_inventario_${fecha}.xlsx`);
         
-        // Descargar archivo
-        downloadCSV(csv.join("\n"), 'ajustes_inventario.csv');
-    }
-    
-    function downloadCSV(csv, filename) {
-        let csvFile = new Blob([csv], {type: "text/csv"});
-        let downloadLink = document.createElement("a");
-        
-        downloadLink.download = filename;
-        downloadLink.href = window.URL.createObjectURL(csvFile);
-        downloadLink.style.display = "none";
-        
-        document.body.appendChild(downloadLink);
-        downloadLink.click();
-        document.body.removeChild(downloadLink);
+        mostrarMensaje('Archivo Excel generado exitosamente', 'success');
     }
     
     // Función para imprimir reporte
     function imprimirReporte() {
-        window.open('reporteAjustes.jsp?' + $('#formFiltros').serialize(), '_blank');
+        window.open('reporteAjustes.jsp', '_blank');
     }
     
     // Función para imprimir detalle individual

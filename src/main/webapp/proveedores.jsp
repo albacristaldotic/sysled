@@ -681,73 +681,132 @@
     }
     %>
 
-    <!-- Formulario de Proveedores -->
-    <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <span><i class="fas fa-truck me-2"></i><%= modoEdicion ? "Editar Proveedor" : "Nuevo Proveedor" %></span>
-            <div>
-                <% if (modoEdicion) { %>
-                    <a href="proveedores.jsp" class="btn btn-light btn-sm">
-                        <i class="fas fa-plus me-1"></i> Nuevo Proveedor
-                    </a>
-                <% } %>
-                <!-- Botón de reporte general (usa el servlet ReporteProveedoresPDF) -->
-                <a href="ReporteProveedoresPDF?accion=general" class="btn btn-danger btn-sm" target="_blank">
-                    <i class="fas fa-file-pdf me-1"></i> Reporte General
+    <!-- Formulario de Proveedores - DISEÑO MEJORADO -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-truck me-2"></i><%= modoEdicion ? "Editar Proveedor" : "Nuevo Proveedor" %></span>
+        <div>
+            <% if (modoEdicion) { %>
+                <a href="proveedores.jsp" class="btn btn-light btn-sm">
+                    <i class="fas fa-plus me-1"></i> Nuevo Proveedor
                 </a>
-            </div>
-        </div>
-        
-        <div class="card-body">
-            <form id="formProveedor" action="proveedorcontrolador.jsp?accion=<%= modoEdicion ? "actualizar" : "insertar" %>" method="post" class="row g-3">
-                <% if (modoEdicion) { %>
-                    <input type="hidden" name="id" value="<%= editarId %>">
-                <% } %>
-
-                <div class="col-md-6">
-                    <label for="nombre" class="form-label">Nombre</label>
-                    <input type="text" id="nombre" name="nombre" class="form-control" required value="<%= nombreProv %>">
-                </div>
-                
-                <div class="col-md-6">
-                    <label for="ruc" class="form-label">RUC</label>
-                    <input type="text" id="ruc" name="ruc" class="form-control" required value="<%= ruc %>">
-                </div>
-                
-                <div class="col-md-6">
-                    <label for="rubro" class="form-label">Rubro</label>
-                    <input type="text" id="rubro" name="rubro" class="form-control" value="<%= rubro %>">
-                </div>
-                
-                <div class="col-md-6">
-                    <label for="telefono" class="form-label">Teléfono</label>
-                    <input type="text" id="telefono" name="telefono" class="form-control" value="<%= telefono %>">
-                </div>
-                
-                <div class="col-md-6">
-                    <label for="email" class="form-label">Email</label>
-                    <input type="email" id="email" name="email" class="form-control" value="<%= email %>">
-                </div>
-                
-                <div class="col-md-6">
-                    <label for="direccion" class="form-label">Dirección</label>
-                    <input type="text" id="direccion" name="direccion" class="form-control" value="<%= direccion %>">
-                </div>
-
-                <div class="col-12">
-                    <button type="submit" class="btn btn-<%= modoEdicion ? "warning" : "success" %>">
-                        <i class="fas fa-<%= modoEdicion ? "edit" : "save" %> me-1"></i>
-                        <%= modoEdicion ? "Actualizar" : "Guardar" %>
-                    </button>
-                    <% if (modoEdicion) { %>
-                        <a href="proveedores.jsp" class="btn btn-secondary">
-                            <i class="fas fa-times me-1"></i> Cancelar
-                        </a>
-                    <% } %>
-                </div>
-            </form>
+            <% } %>
+            <a href="ReporteProveedoresPDF?accion=general" class="btn btn-danger btn-sm" target="_blank">
+                <i class="fas fa-file-pdf me-1"></i> Reporte General
+            </a>
         </div>
     </div>
+    
+    <div class="card-body">
+        <form id="formProveedor" action="proveedorcontrolador.jsp?accion=<%= modoEdicion ? "actualizar" : "insertar" %>" method="post" class="needs-validation" novalidate>
+            <% if (modoEdicion) { %>
+                <input type="hidden" name="id" value="<%= editarId %>">
+            <% } %>
+
+            <div class="row g-3">
+                <!-- Columna Izquierda -->
+                <div class="col-md-6">
+                    <div class="card mb-4 border">
+                        <div class="card-header bg-light py-2">
+                            <h6 class="mb-0"><i class="fas fa-id-card me-2"></i>Información Principal</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="nombre" class="form-label fw-bold">Nombre <span class="text-danger">*</span></label>
+                                <input type="text" id="nombre" name="nombre" class="form-control form-control-sm" 
+                                       required value="<%= nombreProv %>" placeholder="Ej: Distribuidora LED S.A.">
+                                <div class="invalid-feedback">
+                                    Por favor ingrese el nombre del proveedor.
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="ruc" class="form-label fw-bold">RUC <span class="text-danger">*</span></label>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" id="ruc" name="ruc" class="form-control" 
+                                           required value="<%= ruc %>" placeholder="12345678-9" pattern="\d{1,8}-\d{1}">
+                                    <span class="input-group-text"><i class="fas fa-hashtag"></i></span>
+                                </div>
+                                <div class="form-text">Formato: 8 dígitos - 1 dígito verificador</div>
+                                <div class="invalid-feedback">
+                                    Formato de RUC inválido. Use: 12345678-9
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="rubro" class="form-label fw-bold">Rubro</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text"><i class="fas fa-briefcase"></i></span>
+                                    <input type="text" id="rubro" name="rubro" class="form-control" 
+                                           value="<%= rubro %>" placeholder="Ej: Electricidad, Iluminación, Materiales...">
+                                </div>
+                                <div class="form-text">Ingrese el rubro principal del proveedor</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Columna Derecha -->
+                <div class="col-md-6">
+                    <div class="card mb-4 border">
+                        <div class="card-header bg-light py-2">
+                            <h6 class="mb-0"><i class="fas fa-address-book me-2"></i>Información de Contacto</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="telefono" class="form-label fw-bold">Teléfono</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                                    <input type="tel" id="telefono" name="telefono" class="form-control" 
+                                           value="<%= telefono %>" placeholder="0981 123456">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="email" class="form-label fw-bold">Email</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                    <input type="email" id="email" name="email" class="form-control" 
+                                           value="<%= email %>" placeholder="proveedor@ejemplo.com">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="direccion" class="form-label fw-bold">Dirección</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                                    <input type="text" id="direccion" name="direccion" class="form-control" 
+                                           value="<%= direccion %>" placeholder="Av. Principal 123, Ciudad">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Botones de acción -->
+            <div class="row mt-3">
+                <div class="col-12">
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="submit" class="btn btn-<%= modoEdicion ? "warning" : "success" %> btn-sm">
+                            <i class="fas fa-<%= modoEdicion ? "edit" : "save" %> me-1"></i>
+                            <%= modoEdicion ? "Actualizar Proveedor" : "Guardar Proveedor" %>
+                        </button>
+                        <% if (modoEdicion) { %>
+                            <a href="proveedores.jsp" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-times me-1"></i> Cancelar
+                            </a>
+                        <% } else { %>
+                            <button type="reset" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-eraser me-1"></i> Limpiar
+                            </button>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
 
     <!-- Listado de Proveedores -->
     <div class="card">

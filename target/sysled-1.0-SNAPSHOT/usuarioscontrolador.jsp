@@ -12,7 +12,10 @@ private String escapeHtml(String s) {
 }
 
 private void listarUsuarios(JspWriter out, Connection conn) throws Exception {
-    String sql = "SELECT id, username, rol FROM usuarios ORDER BY id";
+    String sql = "SELECT u.id, u.username, u.rol, u.personal_id, p.nombre || ' ' || p.apellido as personal_nombre " +
+                 "FROM usuarios u " +
+                 "LEFT JOIN personales p ON u.personal_id = p.id " +
+                 "ORDER BY u.id";
     Statement stmt = conn.createStatement();
     ResultSet rs = stmt.executeQuery(sql);
 
@@ -20,19 +23,41 @@ private void listarUsuarios(JspWriter out, Connection conn) throws Exception {
         int id = rs.getInt("id");
         String username = escapeHtml(rs.getString("username"));
         String rol = escapeHtml(rs.getString("rol"));
+        int personalId = rs.getInt("personal_id");
+        String personalNombre = rs.getString("personal_nombre");
 
         out.println("<tr>");
         out.println("<td>" + id + "</td>");
         out.println("<td>" + username + "</td>");
         out.println("<td>" + (rol.equals("admin") ? "Administrador" : "Usuario") + "</td>");
         out.println("<td>");
-        out.println("<button class='btn btn-sm btn-warning btn-action btn-edit' onclick=\"editarUsuario(" + 
-                   id + ", '" + username + "', '" + rol + "')\">");
-        out.println("<i class='fas fa-edit'></i> Editar</button>");
-        out.println("<button class='btn btn-sm btn-danger btn-action btn-delete' onclick=\"eliminarUsuario(" + id + ")\">");
-        out.println("<i class='fas fa-trash-alt'></i> Eliminar</button>");
-        out.println("<button class='btn btn-sm btn-primary btn-action btn-print' onclick=\"imprimirUsuario(" + id + ")\">");
-        out.println("<i class='fas fa-print'></i> Reporte</button>");
+        if (personalNombre != null && !personalNombre.trim().isEmpty()) {
+            out.println("<span class='badge bg-info badge-personal'>" + personalNombre + "</span>");
+        } else {
+            out.println("<span class='badge bg-secondary badge-personal'>Sin asociar</span>");
+        }
+        out.println("</td>");
+        out.println("<td>");
+        // Botones en grupo igual que en personales
+        out.println("<div class='btn-group btn-group-sm' role='group'>");
+        out.println("<button class='btn btn-outline-primary btn-action'");
+        out.println("onclick=\"editarUsuario(" + id + ", '" + username + "', '" + rol + "', " + personalId + ")\"");
+        out.println("title='Editar'>");
+        out.println("<i class='fas fa-edit'></i>");
+        out.println("</button>");
+        
+        out.println("<button class='btn btn-outline-info btn-action'");
+        out.println("onclick=\"imprimirUsuario(" + id + ")\"");
+        out.println("title='Imprimir Reporte'>");
+        out.println("<i class='fas fa-print'></i>");
+        out.println("</button>");
+        
+        out.println("<button class='btn btn-outline-danger btn-action'");
+        out.println("onclick=\"eliminarUsuario(" + id + ")\"");
+        out.println("title='Eliminar'>");
+        out.println("<i class='fas fa-trash'></i>");
+        out.println("</button>");
+        out.println("</div>");
         out.println("</td>");
         out.println("</tr>");
     }
@@ -46,8 +71,9 @@ private void guardarUsuario(JspWriter out, Connection conn, ServletRequest reque
     String username = request.getParameter("username");
     String password = request.getParameter("password");
     String rol = request.getParameter("rol");
+    String personalId = request.getParameter("personal_id");
 
-    // Escapamos username y rol para prevenir inyección o problemas HTML (por si los usamos en salida)
+    // Escapamos los valores
     username = escapeHtml(username);
     rol = escapeHtml(rol);
 
@@ -66,30 +92,61 @@ private void guardarUsuario(JspWriter out, Connection conn, ServletRequest reque
         rsVerificar.close();
         pstmtVerificar.close();
 
+        // Verificar si el personal ya está asociado a otro usuario
+        if (personalId != null && !personalId.isEmpty() && !personalId.equals("0")) {
+            String sqlVerificarPersonal = "SELECT id FROM usuarios WHERE personal_id = ? AND id != ?";
+            PreparedStatement pstmtVerificarPersonal = conn.prepareStatement(sqlVerificarPersonal);
+            pstmtVerificarPersonal.setInt(1, Integer.parseInt(personalId));
+            pstmtVerificarPersonal.setInt(2, id == null || id.isEmpty() ? 0 : Integer.parseInt(id));
+            ResultSet rsVerificarPersonal = pstmtVerificarPersonal.executeQuery();
+            
+            if (rsVerificarPersonal.next()) {
+                out.print("personal_ya_asociado");
+                return;
+            }
+            rsVerificarPersonal.close();
+            pstmtVerificarPersonal.close();
+        }
+
         // Insertar o actualizar
         String sql;
         PreparedStatement pstmt;
 
         if (accion.equals("guardar")) {
-            sql = "INSERT INTO usuarios (username, password, rol) VALUES (?, ?, ?)";
+            sql = "INSERT INTO usuarios (username, password, rol, personal_id) VALUES (?, ?, ?, ?)";
             pstmt = conn.prepareStatement(sql);
             pstmt.setString(1, username);
             pstmt.setString(2, password);
             pstmt.setString(3, rol);
+            if (personalId != null && !personalId.isEmpty() && !personalId.equals("0")) {
+                pstmt.setInt(4, Integer.parseInt(personalId));
+            } else {
+                pstmt.setNull(4, java.sql.Types.INTEGER);
+            }
         } else {
             if (password != null && !password.isEmpty()) {
-                sql = "UPDATE usuarios SET username = ?, password = ?, rol = ? WHERE id = ?";
+                sql = "UPDATE usuarios SET username = ?, password = ?, rol = ?, personal_id = ? WHERE id = ?";
                 pstmt = conn.prepareStatement(sql);
                 pstmt.setString(1, username);
                 pstmt.setString(2, password);
                 pstmt.setString(3, rol);
-                pstmt.setInt(4, Integer.parseInt(id));
+                if (personalId != null && !personalId.isEmpty() && !personalId.equals("0")) {
+                    pstmt.setInt(4, Integer.parseInt(personalId));
+                } else {
+                    pstmt.setNull(4, java.sql.Types.INTEGER);
+                }
+                pstmt.setInt(5, Integer.parseInt(id));
             } else {
-                sql = "UPDATE usuarios SET username = ?, rol = ? WHERE id = ?";
+                sql = "UPDATE usuarios SET username = ?, rol = ?, personal_id = ? WHERE id = ?";
                 pstmt = conn.prepareStatement(sql);
                 pstmt.setString(1, username);
                 pstmt.setString(2, rol);
-                pstmt.setInt(3, Integer.parseInt(id));
+                if (personalId != null && !personalId.isEmpty() && !personalId.equals("0")) {
+                    pstmt.setInt(3, Integer.parseInt(personalId));
+                } else {
+                    pstmt.setNull(3, java.sql.Types.INTEGER);
+                }
+                pstmt.setInt(4, Integer.parseInt(id));
             }
         }
 
@@ -117,6 +174,25 @@ private void eliminarUsuario(JspWriter out, Connection conn, String id) throws E
         }
     }
 }
+
+// Método para cargar los personales en el select
+private void cargarPersonales(JspWriter out, Connection conn) throws Exception {
+    String sql = "SELECT id, nombre, apellido, ci FROM personales ORDER BY nombre, apellido";
+    Statement stmt = conn.createStatement();
+    ResultSet rs = stmt.executeQuery(sql);
+    
+    while (rs.next()) {
+        int id = rs.getInt("id");
+        String nombre = escapeHtml(rs.getString("nombre"));
+        String apellido = escapeHtml(rs.getString("apellido"));
+        String ci = escapeHtml(rs.getString("ci"));
+        
+        out.println("<option value=\"" + id + "\">" + nombre + " " + apellido + " - CI: " + ci + "</option>");
+    }
+    
+    rs.close();
+    stmt.close();
+}
 %>
 
 <%
@@ -142,6 +218,8 @@ try {
         guardarUsuario(out, conn, request, campo);
     } else if (campo.equals("eliminar")) {
         eliminarUsuario(out, conn, request.getParameter("id"));
+    } else if (campo.equals("cargar_personales")) {
+        cargarPersonales(out, conn);
     }
 
 } catch (Exception e) {

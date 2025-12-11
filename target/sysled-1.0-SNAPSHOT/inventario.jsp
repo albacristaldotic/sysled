@@ -461,7 +461,7 @@
     <div class="card-header d-flex justify-content-between align-items-center">
         <span><i class="fas fa-boxes me-2"></i>Inventario de Productos</span>
         <div>
-            <a href="ajustarInventario.jsp" class="btn btn-primary btn-sm">
+            <a href="ajusteinventario.jsp" class="btn btn-primary btn-sm">
                 <i class="fas fa-exchange-alt me-1"></i> Ajustes de Inventario
             </a>
         </div>

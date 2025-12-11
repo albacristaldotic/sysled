@@ -464,86 +464,86 @@
 
   <div id="sidebar">
     <div class="sidebar-header">
-      <h4><i class="fas fa-lightbulb me-2"></i>SYSLED</h4>
-      <small class="text-light">Sistema de Gestión</small>
+        <h4><i class="fas fa-lightbulb me-2"></i>SYSLED</h4>
+        <small class="text-light">Sistema de Gestión</small>
     </div>
     
     <nav class="nav flex-column">
-      <div class="nav-item">
-        <a href="dashboard.jsp" class="nav-link">
-          <i class="fas fa-tachometer-alt"></i>
-          <span>Dashboard</span>
-        </a>
-      </div>
+        <div class="nav-item">
+            <a href="dashboard.jsp" class="nav-link">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+        </div>
 
-      <div class="nav-item">
-        <button class="btn-toggle" data-bs-toggle="collapse" data-bs-target="#submenuReferenciales" aria-expanded="true" aria-controls="submenuReferenciales">
-          <div>
-            <i class="fas fa-folder-open me-2"></i>
-            <span>Referenciales</span>
-          </div>
-          <i class="fas fa-chevron-down icon"></i>
-        </button>
-              <ul class="submenu collapse" id="submenuReferenciales">
-          <li class="nav-item"><a href="categorias.jsp" class="nav-link"><i class="fas fa-tags"></i> <span>Categorías</span></a></li>
-          <li class="nav-item"><a href="productos.jsp" class="nav-link"><i class="fas fa-box-open"></i> <span>Productos</span></a></li>
-          <li class="nav-item"><a href="proveedores.jsp" class="nav-link"><i class="fas fa-truck"></i> <span>Proveedores</span></a></li>
-          <li class="nav-item"><a href="clientes.jsp" class="nav-link"><i class="fas fa-users"></i> <span>Clientes</span></a></li>
-          <li class="nav-item"><a href="personales.jsp" class="nav-link"><i class="fas fa-id-badge"></i> <span>Personales</span></a></li>
-         
-          <li class="nav-item"><a href="usuarios.jsp" class="nav-link"><i class="fas fa-user-cog"></i> <span>Usuarios</span></a></li>
-      </div>
+        <div class="nav-item">
+            <button class="btn-toggle" data-bs-toggle="collapse" data-bs-target="#submenuReferenciales" aria-expanded="true" aria-controls="submenuReferenciales">
+                <div>
+                    <i class="fas fa-folder-open me-2"></i>
+                    <span>Referenciales</span>
+                </div>
+                <i class="fas fa-chevron-down icon"></i>
+            </button>
+            <ul class="submenu collapse show" id="submenuReferenciales">
+                <li class="nav-item"><a href="categorias.jsp" class="nav-link"><i class="fas fa-tags"></i> <span>Categorías</span></a></li>
+                <li class="nav-item"><a href="productos.jsp" class="nav-link active"><i class="fas fa-box-open"></i> <span>Productos</span></a></li>
+                <li class="nav-item"><a href="proveedores.jsp" class="nav-link"><i class="fas fa-truck"></i> <span>Proveedores</span></a></li>
+                <li class="nav-item"><a href="clientes.jsp" class="nav-link"><i class="fas fa-users"></i> <span>Clientes</span></a></li>
+                <li class="nav-item"><a href="personales.jsp" class="nav-link"><i class="fas fa-id-badge"></i> <span>Personales</span></a></li>
+                <li class="nav-item"><a href="usuarios.jsp" class="nav-link"><i class="fas fa-user-cog"></i> <span>Usuarios</span></a></li>
+            </ul>
+        </div>
 
-      <div class="nav-item">
-        <button class="btn-toggle collapsed" data-bs-toggle="collapse" data-bs-target="#submenuProcesos" aria-expanded="false" aria-controls="submenuProcesos">
-          <div>
-            <i class="fas fa-cogs me-2"></i>
-            <span>Procesos</span>
-          </div>
-          <i class="fas fa-chevron-down icon"></i>
-        </button>
-        <ul class="submenu collapse" id="submenuProcesos">
-          <li class="nav-item"><a href="compras.jsp" class="nav-link"><i class="fas fa-shopping-cart"></i> <span>Compras</span></a></li>
-          <li class="nav-item"><a href="ventas.jsp" class="nav-link"><i class="fas fa-cash-register"></i> <span>Ventas</span></a></li>
-          <li class="nav-item"><a href="inventario.jsp" class="nav-link"><i class="fas fa-boxes"></i> <span>Inventario</span></a></li>
-          <li class="nav-item"><a href="ajustarStock.jsp" class="nav-link"><i class="fas fa-exchange-alt"></i> <span>Ajustes de Inventario</span></a></li>
-        </ul>
-      </div>
+        <div class="nav-item">
+            <button class="btn-toggle collapsed" data-bs-toggle="collapse" data-bs-target="#submenuProcesos" aria-expanded="false" aria-controls="submenuProcesos">
+                <div>
+                    <i class="fas fa-cogs me-2"></i>
+                    <span>Procesos</span>
+                </div>
+                <i class="fas fa-chevron-down icon"></i>
+            </button>
+            <ul class="submenu collapse" id="submenuProcesos">
+                <li class="nav-item"><a href="compras.jsp" class="nav-link"><i class="fas fa-shopping-cart"></i> <span>Compras</span></a></li>
+                <li class="nav-item"><a href="ventas.jsp" class="nav-link"><i class="fas fa-cash-register"></i> <span>Ventas</span></a></li>
+                <li class="nav-item"><a href="inventario.jsp" class="nav-link"><i class="fas fa-boxes"></i> <span>Inventario</span></a></li>
+                
+            </ul>
+        </div>
 
-      <div class="nav-item">
-        <button class="btn-toggle collapsed" data-bs-toggle="collapse" data-bs-target="#submenuReportes" aria-expanded="false" aria-controls="submenuReportes">
-          <div>
-            <i class="fas fa-chart-bar me-2"></i>
-            <span>Reportes</span>
-          </div>
-          <i class="fas fa-chevron-down icon"></i>
-        </button>
-        <ul class="submenu collapse" id="submenuReportes">
-          <li class="nav-item"><a href="reporteCompras.jsp" class="nav-link"><i class="fas fa-file-invoice-dollar"></i> <span>Reporte Compras</span></a></li>
-          <li class="nav-item"><a href="reporteVentas.jsp" class="nav-link"><i class="fas fa-chart-line"></i> <span>Reporte Ventas</span></a></li>
-          <li class="nav-item"><a href="reporteInventario.jsp" class="nav-link"><i class="fas fa-history"></i> <span>Reporte Inventario</span></a></li>
-        </ul>
-      </div>
+        <div class="nav-item">
+            <button class="btn-toggle collapsed" data-bs-toggle="collapse" data-bs-target="#submenuReportes" aria-expanded="false" aria-controls="submenuReportes">
+                <div>
+                    <i class="fas fa-chart-bar me-2"></i>
+                    <span>Reportes</span>
+                </div>
+                <i class="fas fa-chevron-down icon"></i>
+            </button>
+            <ul class="submenu collapse" id="submenuReportes">
+                <li class="nav-item"><a href="reporteCompras.jsp" class="nav-link"><i class="fas fa-file-invoice-dollar"></i> <span>Reporte Compras</span></a></li>
+                <li class="nav-item"><a href="reporteVentas.jsp" class="nav-link"><i class="fas fa-chart-line"></i> <span>Reporte Ventas</span></a></li>
+                <li class="nav-item"><a href="reporteInventario.jsp" class="nav-link"><i class="fas fa-history"></i> <span>Reporte Inventario</span></a></li>
+            </ul>
+        </div>
 
-      <% if ("admin".equalsIgnoreCase(rol)) { %>
-      <div class="nav-item">
-        <a href="configuracion.jsp" class="nav-link">
-          <i class="fas fa-cog"></i>
-          <span>Configuración</span>
-        </a>
-      </div>
-      <% } %>
+        <% if ("admin".equalsIgnoreCase(rol)) { %>
+        <div class="nav-item">
+            <a href="configuracion.jsp" class="nav-link">
+                <i class="fas fa-cog"></i>
+                <span>Configuración</span>
+            </a>
+        </div>
+        <% } %>
     </nav>
 
     <div class="p-3 border-top border-light border-opacity-10">
-      <div class="d-flex align-items-center">
-        <div class="flex-grow-1">
-          <small class="text-light opacity-75">Conectado como:</small>
-          <div class="fw-bold"><%= nombre %></div>
+        <div class="d-flex align-items-center">
+            <div class="flex-grow-1">
+                <small class="text-light opacity-75">Conectado como:</small>
+                <div class="fw-bold"><%= nombre %></div>
+            </div>
         </div>
-      </div>
     </div>
-  </div>
+</div>
 
   <div id="content">
     <div class="user-info">
@@ -625,7 +625,7 @@
 
 <!-- Modal Cliente -->
 <div class="modal fade" id="modalCliente" tabindex="-1" aria-labelledby="modalClienteLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 600px;">
         <form id="formCliente" class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="modalClienteLabel">Nuevo Cliente</h5>

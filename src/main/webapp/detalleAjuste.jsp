@@ -1,12 +1,13 @@
-<%@ page contentType="application/json; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.sql.*, org.json.*" %>
+<%@ page import="java.sql.*" %>
+<%@ page contentType="application/json; charset=UTF-8" %>
 <%
+    response.setHeader("Cache-Control", "no-cache");
+    response.setHeader("Pragma", "no-cache");
+    
     String id = request.getParameter("id");
-    JSONObject respuesta = new JSONObject();
     
     if (id == null || id.trim().isEmpty()) {
-        respuesta.put("error", "ID no especificado");
-        out.print(respuesta.toString());
+        out.print("{\"error\": \"ID no especificado\"}");
         return;
     }
     
@@ -24,31 +25,31 @@
         ResultSet rs = pstmt.executeQuery();
         
         if (rs.next()) {
-            respuesta.put("id", rs.getInt("id"));
-            respuesta.put("fecha", rs.getString("fecha"));
-            respuesta.put("producto_id", rs.getInt("producto_id"));
-            respuesta.put("codigo_producto", rs.getString("codigo_producto"));
-            respuesta.put("nombre_producto", rs.getString("nombre_producto"));
-            respuesta.put("tipo_ajuste", rs.getString("tipo_ajuste"));
-            respuesta.put("cantidad", rs.getInt("cantidad"));
-            respuesta.put("stock_anterior", rs.getInt("stock_anterior"));
-            respuesta.put("stock_nuevo", rs.getInt("stock_nuevo"));
-            respuesta.put("motivo", rs.getString("motivo"));
-            respuesta.put("usuario", rs.getString("usuario"));
-            respuesta.put("referencia", rs.getString("referencia"));
+            out.print("{");
+            out.print("\"id\": \"" + rs.getString("id") + "\",");
+            out.print("\"fecha\": \"" + rs.getString("fecha_ajuste") + "\",");
+            out.print("\"producto_id\": \"" + rs.getString("producto_id") + "\",");
+            out.print("\"codigo_producto\": \"" + rs.getString("codigo_producto") + "\",");
+            out.print("\"nombre_producto\": \"" + rs.getString("nombre_producto") + "\",");
+            out.print("\"tipo_ajuste\": \"" + rs.getString("tipo_ajuste") + "\",");
+            out.print("\"cantidad\": \"" + rs.getString("cantidad") + "\",");
+            out.print("\"stock_anterior\": \"" + rs.getString("stock_anterior") + "\",");
+            out.print("\"stock_nuevo\": \"" + rs.getString("stock_nuevo") + "\",");
+            out.print("\"diferencia\": \"" + rs.getString("diferencia") + "\",");
+            out.print("\"motivo\": \"" + (rs.getString("motivo") != null ? rs.getString("motivo").replace("\"", "\\\"") : "") + "\",");
+            out.print("\"usuario\": \"" + rs.getString("usuario_nombre") + "\",");
+            out.print("\"referencia\": \"" + (rs.getString("referencia") != null ? rs.getString("referencia") : "") + "\",");
+            out.print("\"estado\": \"" + rs.getString("estado") + "\"");
+            out.print("}");
         } else {
-            respuesta.put("error", "Ajuste no encontrado");
+            out.print("{\"error\": \"Ajuste no encontrado\"}");
         }
         
         rs.close();
         pstmt.close();
     } catch (Exception e) {
-        respuesta.put("error", e.getMessage());
+        out.print("{\"error\": \"" + e.getMessage().replace("\"", "\\\"") + "\"}");
     } finally {
-        if (conn != null) {
-            try { conn.close(); } catch (SQLException e) { e.printStackTrace(); }
-        }
+        if (conn != null) try { conn.close(); } catch (SQLException e) {}
     }
-    
-    out.print(respuesta.toString());
 %>

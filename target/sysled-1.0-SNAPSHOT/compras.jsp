@@ -391,7 +391,7 @@
           <li class="nav-item"><a href="compras.jsp" class="nav-link active"><i class="fas fa-shopping-cart"></i> <span>Compras</span></a></li>
           <li class="nav-item"><a href="ventas.jsp" class="nav-link"><i class="fas fa-cash-register"></i> <span>Ventas</span></a></li>
           <li class="nav-item"><a href="inventario.jsp" class="nav-link"><i class="fas fa-boxes"></i> <span>Inventario</span></a></li>
-          <li class="nav-item"><a href="ajustarStock.jsp" class="nav-link"><i class="fas fa-exchange-alt"></i> <span>Ajustes de Stock</span></a></li>
+         
         </ul>
       </div>
 
@@ -451,7 +451,7 @@
         <div class="card-body collapse show" id="formCompraContainer">
             <form id="formCompra">
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <div class="mb-3">
                             <label for="proveedor" class="form-label">Proveedor *</label>
                             <div class="input-group">
@@ -468,7 +468,15 @@
                         <div class="mb-3">
                             <label for="fecha" class="form-label">Fecha *</label>
                             <input type="date" id="fecha" name="fecha" class="form-control" 
-                                   value="<%=java.time.LocalDate.now()%>" readonly>
+                                   value="<%=java.time.LocalDate.now()%>" required>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="factura" class="form-label">N° Factura *</label>
+                            <input type="text" id="factura" name="factura" class="form-control" 
+                                   placeholder="N° de factura" required>
                         </div>
                     </div>
                 </div>
@@ -517,6 +525,16 @@
                                 <tbody></tbody>
                                 <tfoot>
                                     <tr class="table-active">
+                                        <td colspan="3" class="text-end fw-bold">Subtotal:</td>
+                                        <td id="subtotalCompra" class="fw-bold">0.00</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr class="table-active">
+                                        <td colspan="3" class="text-end fw-bold">IVA (10%):</td>
+                                        <td id="ivaCompra" class="fw-bold">0.00</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr class="table-active">
                                         <td colspan="3" class="text-end fw-bold">Total:</td>
                                         <td id="totalCompra" class="fw-bold">0.00</td>
                                         <td></td>
@@ -546,6 +564,8 @@
                             <th>ID</th>
                             <th>Proveedor</th>
                             <th>Fecha</th>
+                            
+                            <th>Factura</th>
                             <th>Estado</th>
                             <th>Total</th>
                             <th>Acciones</th>
@@ -680,7 +700,6 @@
                                 <select class="form-select" id="ivaProducto" name="iva_id" required>
                                     <option value="">Seleccionar IVA</option>
                                     <option value="1">10%</option>
-                                   
                                 </select>
                             </div>
                         </div>
@@ -777,18 +796,10 @@ function cargarCategorias() {
 }
 
 // Función global para imprimir compra
-// Función global para imprimir compra
 function imprimirDetalleCompra(idCompra) {
     console.log("🖨️ Imprimiendo compra ID:", idCompra);
     window.open("comprapdf.jsp?id=" + idCompra, "_blank");
 }
-
-// Y en el document.ready
-$(document).on("click", ".imprimir-compra", function(){
-    let id = $(this).data("id");
-    console.log("🖨️ Imprimiendo compra ID:", id);
-    window.open("comprapdf.jsp?id=" + id, "_blank");
-});
 
 // =============================================
 // CÓDIGO PRINCIPAL - DENTRO DEL DOCUMENT.READY
@@ -876,6 +887,8 @@ $(document).ready(function(){
         let precio = selectedOption.data("precio");
         if (precio) {
             $("#precio").val(precio);
+        } else {
+            $("#precio").val("");
         }
     });
 
@@ -940,7 +953,7 @@ $(document).ready(function(){
         let tbody = $("#tablaProductos tbody");
         tbody.empty();
         
-        let total = 0;
+        let subtotal = 0;
         
         for (let i = 0; i < productosCompra.length; i++) {
             let p = productosCompra[i];
@@ -957,9 +970,14 @@ $(document).ready(function(){
                 '</td>' +
                 '</tr>'
             );
-            total += parseFloat(p.subtotal);
+            subtotal += parseFloat(p.subtotal);
         }
         
+        let iva = subtotal * 0.10; // 10% de IVA
+        let total = subtotal + iva;
+        
+        $("#subtotalCompra").text(subtotal.toFixed(2));
+        $("#ivaCompra").text(iva.toFixed(2));
         $("#totalCompra").text(total.toFixed(2));
     }
     
@@ -982,6 +1000,8 @@ $(document).ready(function(){
         let datos = {
             idproveedor: $("#proveedor").val(),
             fecha: $("#fecha").val(),
+            
+            factura: $("#factura").val(),
             productos: productosCompra
         };
         
@@ -996,6 +1016,7 @@ $(document).ready(function(){
                 productosCompra = [];
                 actualizarTablaProductos();
                 $("#formCompra")[0].reset();
+                $("#fecha").val('<%=java.time.LocalDate.now()%>'); // Restaurar fecha actual
                 cargarCompras();
             },
             error: function(xhr, status, error) {
@@ -1016,7 +1037,7 @@ $(document).ready(function(){
                 tbody.empty();
                 
                 if (data.length === 0) {
-                    tbody.append('<tr><td colspan="6" class="text-center">No hay compras registradas</td></tr>');
+                    tbody.append('<tr><td colspan="8" class="text-center">No hay compras registradas</td></tr>');
                     return;
                 }
                 
@@ -1029,10 +1050,12 @@ $(document).ready(function(){
                         '<td>' + c.id + '</td>' +
                         '<td>' + c.proveedor + '</td>' +
                         '<td>' + c.fecha + '</td>' +
+                       
+                        '<td>' + (c.factura || '') + '</td>' +
                         '<td>' +
                         '<span class="badge ' + badgeClass + '">' + c.estado + '</span>' +
                         '</td>' +
-                        '<td>' + parseFloat(c.total).toFixed(2) + '</td>' +
+                        '<td>Gs. ' + parseFloat(c.total).toFixed(2) + '</td>' +
                         '<td>' +
                         '<button class="btn btn-sm btn-info btn-action ver-detalle" data-id="' + c.id + '" title="Ver detalle">' +
                         '<i class="fas fa-eye"></i>' +
@@ -1100,7 +1123,6 @@ $(document).ready(function(){
     });
     
     // Función para mostrar el detalle de la compra en un modal
-      // Función para mostrar el detalle de la compra en un modal
     function mostrarDetalleCompra(datos) {
         let compra = datos.compra;
         let detalles = datos.detalles;
@@ -1108,12 +1130,16 @@ $(document).ready(function(){
         // Crear contenido del modal
         let contenido = 
             '<div class="row">' +
-                '<div class="col-md-6">' +
+                '<div class="col-md-4">' +
                     '<p><strong>ID Compra:</strong> ' + compra.id + '</p>' +
                     '<p><strong>Proveedor:</strong> ' + compra.proveedor + '</p>' +
                 '</div>' +
-                '<div class="col-md-6">' +
+                '<div class="col-md-4">' +
                     '<p><strong>Fecha:</strong> ' + compra.fecha + '</p>' +
+                    '<p><strong>Factura:</strong> ' + compra.factura + '</p>' +
+                '</div>' +
+                '<div class="col-md-4">' +
+                    
                     '<p><strong>Estado:</strong> <span class="badge bg-success">' + compra.estado + '</span></p>' +
                 '</div>' +
             '</div>' +
@@ -1137,10 +1163,10 @@ $(document).ready(function(){
                 '<tr>' +
                 '<td>' + detalle.producto + '</td>' +
                 '<td>' + detalle.cantidad + '</td>' +
-                '<td>' + parseFloat(detalle.precio).toFixed(2) + '</td>' +
+                '<td>Gs. ' + parseFloat(detalle.precio).toFixed(2) + '</td>' +
                 '<td>' + parseFloat(detalle.iva_porcentaje).toFixed(2) + '%</td>' +
-                '<td>' + parseFloat(detalle.iva_monto).toFixed(2) + '</td>' +
-                '<td>' + parseFloat(detalle.subtotal).toFixed(2) + '</td>' +
+                '<td>Gs. ' + parseFloat(detalle.iva_monto).toFixed(2) + '</td>' +
+                '<td>Gs. ' + parseFloat(detalle.subtotal).toFixed(2) + '</td>' +
                 '</tr>';
         });
         
@@ -1150,15 +1176,15 @@ $(document).ready(function(){
                     '<tfoot>' +
                         '<tr class="table-active">' +
                             '<td colspan="4" class="text-end fw-bold">Subtotal:</td>' +
-                            '<td colspan="2" class="fw-bold">' + parseFloat(compra.subtotal).toFixed(2) + '</td>' +
+                            '<td colspan="2" class="fw-bold">Gs. ' + parseFloat(compra.subtotal).toFixed(2) + '</td>' +
                         '</tr>' +
                         '<tr class="table-active">' +
                             '<td colspan="4" class="text-end fw-bold">IVA Total:</td>' +
-                            '<td colspan="2" class="fw-bold">' + parseFloat(compra.iva).toFixed(2) + '</td>' +
+                            '<td colspan="2" class="fw-bold">Gs. ' + parseFloat(compra.iva).toFixed(2) + '</td>' +
                         '</tr>' +
                         '<tr class="table-active">' +
                             '<td colspan="4" class="text-end fw-bold">Total:</td>' +
-                            '<td colspan="2" class="fw-bold">' + parseFloat(compra.total_sin_iva).toFixed(2) + '</td>' +
+                            '<td colspan="2" class="fw-bold">Gs. ' + parseFloat(compra.total_sin_iva).toFixed(2) + '</td>' +
                         '</tr>' +
                     '</tfoot>' +
                 '</table>' +
@@ -1195,6 +1221,7 @@ $(document).ready(function(){
         $('body').append(modalHTML);
         $('#modalDetalleCompra').modal('show');
     }
+    
     // Imprimir compra (botón directo de la tabla)
     $(document).on("click", ".imprimir-compra", function(){
         let id = $(this).data("id");
@@ -1311,3 +1338,5 @@ $(document).ready(function(){
     console.log("✅ Sistema de compras inicializado");
 });
 </script>
+</body>
+</html>
